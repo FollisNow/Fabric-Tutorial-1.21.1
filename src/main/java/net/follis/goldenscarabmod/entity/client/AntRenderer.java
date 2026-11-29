@@ -4,15 +4,12 @@ import com.google.common.collect.Maps;
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.entity.custom.AntEntity;
 import net.follis.goldenscarabmod.entity.custom.AntVariant;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.RotationAxis;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.Map;
 
@@ -28,7 +25,7 @@ public class AntRenderer extends MobEntityRenderer<AntEntity, AntModel<AntEntity
             });
 
     public AntRenderer(EntityRendererFactory.Context context) {
-        super(context, new AntModel<>(context.getPart(AntModel.ANT)), 0.4f);
+        super(context, new AntModel<>(context.getPart(AntModel.ANT)), 0.0f); // no shadow: see the profile notes
     }
 
     @Override
@@ -38,6 +35,14 @@ public class AntRenderer extends MobEntityRenderer<AntEntity, AntModel<AntEntity
 
     public static Identifier getTexture(AntVariant variant) {
         return LOCATION_BY_VARIANT.get(variant);
+    }
+
+    private static final double MAX_RENDER_DISTANCE_SQ = 48.0 * 48.0;
+
+    /** Nothing to see beyond ~48 blocks. */
+    @Override
+    public boolean shouldRender(AntEntity entity, Frustum frustum, double x, double y, double z) {
+        return entity.squaredDistanceTo(x, y, z) < MAX_RENDER_DISTANCE_SQ && super.shouldRender(entity, frustum, x, y, z);
     }
 
     /** The renderer's own scaling hook: no need to override render() just to scale babies. */

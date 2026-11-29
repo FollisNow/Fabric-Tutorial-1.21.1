@@ -2,16 +2,40 @@ package net.follis.goldenscarabmod.entity.client;
 
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.entity.custom.AntEntity;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.AnimationState;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
 public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
     public static final EntityModelLayer ANT = new EntityModelLayer(Identifier.of(GoldenScarabMod.MOD_ID, "ant"), "main");
+
+    private final ModelPart[] allParts;
+    private final Map<String, ModelPart> partsByName = new HashMap<>();
+    /** Beyond this: no wings, antennae or mandibles and no keyframe animation. */
+    private static final double LOD1_SQ = 16.0 * 16.0;
+    /** Beyond this: body only (no legs either). */
+    private static final double LOD2_SQ = 28.0 * 28.0;
+
+    /** 0 = full detail, 1 = reduced, 2 = body only. */
+    public static int lod(Entity entity) {
+        if (entity.getWorld().getEntityById(entity.getId()) != entity) {
+            return 0; // not a real world entity: GUI / item display
+        }
+
+        double d = MinecraftClient.getInstance().gameRenderer.getCamera().getPos()
+                .squaredDistanceTo(entity.getPos());
+        return d > LOD2_SQ ? 2 : d > LOD1_SQ ? 1 : 0;
+    }
+
 
     private final ModelPart ant;
     private final ModelPart front_section;
@@ -78,6 +102,23 @@ public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
         this.right_leg_back = this.right_legs.getChild("right_leg_back");
         this.right_leg_front = this.right_legs.getChild("right_leg_front");
         this.right_leg_mid = this.right_legs.getChild("right_leg_mid");
+        // Cached once. The vanilla lookups rebuild streams over the whole part tree on every call (for every bone of
+        // every animation of every ant, every frame): that was ~25% of the render thread in the profile.
+        this.allParts = root.traverse().toArray(ModelPart[]::new);
+        String[] names = {"ant", "front_section", "mandibles", "right_mandible", "left_mandible", "left_antenna",
+                "right_antenna", "back_section", "right_features", "right_up", "right_mid", "right_down",
+                "right_up_features", "right_up_up", "right_up_mid", "right_up_down", "left_features", "left_mid",
+                "left_up", "left_down", "left_up_features", "left_up_down", "left_up_up", "left_up_mid", "left_legs",
+                "left_leg_front", "left_leg_mid", "left_leg_back", "right_legs", "right_leg_back", "right_leg_front",
+                "right_leg_mid"};
+        for (String name : names) {
+            for (ModelPart part : this.allParts) {
+                if (part.hasChild(name)) {
+                    this.partsByName.put(name, part.getChild(name));
+                    break;
+                }
+            }
+        }
     }
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
@@ -160,7 +201,24 @@ public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
     }
     @Override
     public void setAngles(AntEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.getPart().traverse().forEach(ModelPart::resetTransform);
+        for (ModelPart part : this.allParts) {
+            part.resetTransform();
+        }
+
+        int lod = lod(entity);
+        boolean detail = lod == 0;
+        this.right_features.visible = detail; // the 12 wing planes
+        this.right_up_features.visible = detail;
+        this.left_features.visible = detail;
+        this.left_up_features.visible = detail;
+        this.mandibles.visible = detail;
+        this.left_antenna.visible = detail;
+        this.right_antenna.visible = detail;
+        this.left_legs.visible = lod < 2;
+        this.right_legs.visible = lod < 2;
+        if (lod == 2) {
+            return;
+        }
 
         // ageInTicks = age + tickDelta, so we can recover tickDelta here
         float tickDelta = ageInTicks - entity.age;
@@ -169,12 +227,13 @@ public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
             limbSwingAmount = entity.getWallLimbSpeed(tickDelta);
         }
 
-        this.updateAnimation(entity.idleAnimationState, AntAnimations.IDLE_ANIMATION, ageInTicks, 1f);
-        this.updateAnimation(entity.attackAnimationState, AntAnimations.ATTACK_ANIMATION, ageInTicks, 1f);
+        if (detail) {
+            this.updateAnimation(entity.idleAnimationState, AntAnimations.IDLE_ANIMATION, ageInTicks, 1f);
+            this.updateAnimation(entity.attackAnimationState, AntAnimations.ATTACK_ANIMATION, ageInTicks, 1f);
+        }
         AntWalkAnimation.apply(this.left_leg_front, this.left_leg_mid, this.left_leg_back,
                 this.right_leg_front, this.right_leg_mid, this.right_leg_back, limbSwing, limbSwingAmount);
     }
-
     @Override
     public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         ant.render(matrices, vertexConsumer, light, overlay, color);
@@ -183,5 +242,9 @@ public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
     @Override
     public ModelPart getPart() {
         return ant;
+    }
+    @Override
+    public Optional<ModelPart> getChild(String name) {
+        return name.equals("root") ? Optional.of(this.getPart()) : Optional.ofNullable(this.partsByName.get(name));
     }
 }

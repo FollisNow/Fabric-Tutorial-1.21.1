@@ -33,6 +33,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.*;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -149,13 +151,14 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
         return false;
     }
+
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (source.isOf(DamageTypes.CRAMMING)) {
-            return false; // ants can pile up without dying
-        }
+        if (source.isOf(DamageTypes.CRAMMING))
+            return false;
         return super.damage(source, amount);
     }
+
     @Override
     public void tick() {
         super.tick();
@@ -267,6 +270,26 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
         this.surfaceCrawl.readNbt(nbt);
     }
 
+
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,
+                                 @Nullable EntityData entityData) {
+        AntVariant variant;
+        if (this.random.nextInt(100) == 0) {
+            variant = AntVariant.GOLD;
+        } else {
+            RegistryKey<Biome> biome = world.getBiome(this.getBlockPos()).getKey().orElse(null);
+            AntVariant biomeVariant = biome == null ? null : BIOME_VARIANTS.get(biome);
+            if (biomeVariant != null && this.random.nextFloat() < 0.8F) {
+                variant = biomeVariant;
+            } else {
+                variant = NORMAL_VARIANTS.get(this.random.nextInt(NORMAL_VARIANTS.size()));
+            }
+        }
+        this.setVariant(variant);
+        return super.initialize(world, difficulty, spawnReason, entityData);
+    }
+
     // =====================================================================
     // Surface crawling (SurfaceClinger host)
     // =====================================================================
@@ -291,6 +314,26 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
     @Override
     public SurfaceCrawl<?> getSurfaceCrawl() {
         return this.surfaceCrawl;
+    }
+
+    /** On a surface SurfaceCrawl moves the ant itself: skipping vanilla travel() saves a whole extra collision move per tick. */
+    @Override
+    public void travel(Vec3d movementInput) {
+        if (this.isOnSurface()) {
+            return;
+        }
+        super.travel(movementInput);
+    }
+
+    /**
+     * Vanilla scans for overlapping entities every tick (pushing + cramming). Ants pile up, so that scan is O(n^2);
+     * running it every 4th tick (staggered per ant) keeps the spreading and the cramming rule at a quarter of the cost.
+     */
+    @Override
+    protected void tickCramming() {
+        if ((this.age + this.getId()) % 4 == 0) {
+            super.tickCramming();
+        }
     }
 
     /** No gravity while clinging; re-validated every tick, and NOT saved (see writeNbt). */

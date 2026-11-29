@@ -7,10 +7,14 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.*;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Wall / ceiling crawling for any MobEntity that implements SurfaceClinger.
@@ -61,6 +65,8 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
     private double bounceTravel;
     private Vec3d stuckCheckPos = Vec3d.ZERO;
     private int stuckTicks;
+    /** Idle and already pressed against the surface once: no need to run a collision-resolved move() every tick. */
+    private boolean settled;
     /** An outside-corner wrap in progress (see wrapAround / continueWrap). */
     @Nullable
     private WrapState wrap;
@@ -395,6 +401,7 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         this.wallPushTicks = 0;
         this.bounceBan = null;
         this.wrap = null;
+        this.settled = false;
         this.host.getNavigation().stop(); // the direct-walk target survives stop(), so the climb continues toward it
         this.debug("attach to " + surface);
     }
@@ -461,7 +468,12 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         }
 
         Vec3d before = this.host.getBoundingBox().getCenter();
-        this.host.move(MovementType.SELF, step.add(toSurface.multiply(STICK)));
+        boolean idle = step.lengthSquared() < 1.0E-6;
+        if (!idle || !this.settled) {
+            // move() is the expensive part (it queries every entity around us); an idle ant needs it only once
+            this.slide(step.add(toSurface.multiply(STICK)));
+            this.settled = idle;
+        }
         this.host.setVelocity(Vec3d.ZERO);
 
         // the surface we just switched away from stays off limits until we have really crawled away from the corner
@@ -515,6 +527,42 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         double speed = this.host.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)
                 * control.getCrawlSpeed() * CRAWL_SPEED_FACTOR;
         return desired.multiply(Math.min(dist, speed));
+    }
+
+    /**
+     * Collision move against blocks only. Vanilla move() also asks the world for every entity around the box, which
+     * with crowds of ants is O(n^2) and was the biggest server cost in the profile. Crawling ants never need to
+     * collide with entities (they don't block each other anyway).
+     */
+    private void slide(Vec3d m) {
+        if (m.lengthSquared() < 1.0E-14) {
+            return;
+        }
+        Box box = this.host.getBoundingBox();
+        List<VoxelShape> shapes = new ArrayList<>();
+        for (VoxelShape shape : this.host.getWorld().getBlockCollisions(this.host, box.stretch(m))) {
+            shapes.add(shape);
+        }
+        double x = m.x;
+        double y = m.y;
+        double z = m.z;
+        if (y != 0.0) {
+            y = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, shapes, y);
+            box = box.offset(0.0, y, 0.0);
+        }
+        boolean zFirst = Math.abs(x) < Math.abs(z);
+        if (zFirst && z != 0.0) {
+            z = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box, shapes, z);
+            box = box.offset(0.0, 0.0, z);
+        }
+        if (x != 0.0) {
+            x = VoxelShapes.calculateMaxOffset(Direction.Axis.X, box, shapes, x);
+            box = box.offset(x, 0.0, 0.0);
+        }
+        if (!zFirst && z != 0.0) {
+            z = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, box, shapes, z);
+        }
+        this.host.setPosition(this.host.getX() + x, this.host.getY() + y, this.host.getZ() + z);
     }
 
     private void steerHeading(Vec3d desired) {
@@ -613,7 +661,7 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         if (len > 0.02) {
             Vec3d wanted = len > WRAP_STEP ? rem.multiply(WRAP_STEP / len) : rem;
             Vec3d before = this.host.getBoundingBox().getCenter();
-            this.host.move(MovementType.SELF, wanted);
+            this.slide(wanted);
             Vec3d moved = this.host.getBoundingBox().getCenter().subtract(before);
             w.phases[w.phase] = rem.subtract(moved);
             w.blocked = moved.length() < wanted.length() * 0.5 ? w.blocked + 1 : 0;
