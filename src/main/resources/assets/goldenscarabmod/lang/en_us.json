@@ -49,6 +49,7 @@
   "entity.goldenscarabmod.scorpion": "Scorpion",
   "entity.goldenscarabmod.golden_silverfish": "Golden Silverfish",
   "entity.goldenscarabmod.bookskito": "Bookskito",
+  "entity.goldenscarabmod.ant": "Ant",
 
   "_section.gold_creatures": "===== CREATURES: GOLD =====",
   "entity.goldenscarabmod.gold_carver": "Gold Carver",
@@ -68,6 +69,7 @@
   "item.goldenscarabmod.scorpion_spawn_egg": "Scorpion Spawn Egg",
   "item.goldenscarabmod.golden_silverfish_spawn_egg": "Golden Silverfish Spawn Egg",
   "item.goldenscarabmod.bookskito_spawn_egg": "Bookskito Spawn Egg",
+  "item.goldenscarabmod.ant_spawn_egg": "Ant Spawn Egg",
   "item.goldenscarabmod.gold_carver_spawn_egg": "Gold Carver Spawn Egg",
   "item.goldenscarabmod.gold_panner_spawn_egg": "Gold Panner Spawn Egg",
   "item.goldenscarabmod.gold_channeler_spawn_egg": "Gold Channeler Spawn Egg",

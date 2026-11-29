@@ -82,7 +82,7 @@ public class AntModel<T extends AntEntity> extends SinglePartEntityModel<T> {
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData ant = modelPartData.addChild("ant", ModelPartBuilder.create().uv(0, 22).cuboid(-2.0F, -1.5F, -3.0F, 4.0F, 3.0F, 6.0F, new Dilation(0.0F)), ModelTransform.pivot(0.0F, 19.0F, 0.0F));
+        ModelPartData ant = modelPartData.addChild("ant", ModelPartBuilder.create().uv(0, 22).cuboid(-2.0F, -1.5F, -3.0F, 4.0F, 3.0F, 6.0F, new Dilation(0.0F)), ModelTransform.pivot(0.0F, 21.0F, 0.0F));
 
         ModelPartData front_section = ant.addChild("front_section", ModelPartBuilder.create().uv(0, 13).cuboid(-3.0F, -1.5F, -5.0F, 6.0F, 3.0F, 5.0F, new Dilation(0.0F)), ModelTransform.pivot(0.0F, 0.75F, -3.0F));
 
