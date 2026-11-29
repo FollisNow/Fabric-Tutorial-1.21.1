@@ -34,6 +34,7 @@ public class ModEntityLootTableProvider extends SimpleFabricLootTableProvider {
             ModEntities.MOTH,
             ModEntities.SCORPION,
             ModEntities.BOOKSKITO,
+            ModEntities.ANT,
             // Gold golems
             ModEntities.GOLD_CARVER,
             ModEntities.GOLD_PANNER,

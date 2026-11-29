@@ -99,6 +99,9 @@ public class GoldenScarabModClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(BookskitoModel.BOOKSKITO, BookskitoModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.BOOKSKITO, BookskitoRenderer::new);
 
+        EntityModelLayerRegistry.registerModelLayer(AntModel.ANT, AntModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.ANT, AntRenderer::new);
+
         //GOLD
         EntityModelLayerRegistry.registerModelLayer(GoldCarverModel.GOLD_CARVER, GoldCarverModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GOLD_CARVER, GoldCarverRenderer::new);
@@ -114,6 +117,9 @@ public class GoldenScarabModClient implements ClientModInitializer {
 
         EntityModelLayerRegistry.registerModelLayer(GoldStalkerModel.GOLD_STALKER, GoldStalkerModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GOLD_STALKER, GoldStalkerRenderer::new);
+
+        EntityModelLayerRegistry.registerModelLayer(GoldStatueModel.GOLD_STATUE, GoldStatueModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.GOLD_STATUE, GoldStatueRenderer::new);
 
         EntityModelLayerRegistry.registerModelLayer(KingInYellowModel.KING_IN_YELLOW, KingInYellowModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.KING_IN_YELLOW, KingInYellowRenderer::new);

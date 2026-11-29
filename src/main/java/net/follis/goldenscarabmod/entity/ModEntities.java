@@ -59,6 +59,11 @@ public class ModEntities {
             EntityType.Builder.create(BookskitoEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.30f, 0.55f).build());
 
+    public static final EntityType<AntEntity> ANT = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "ant"),
+            EntityType.Builder.create(AntEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.5f, 0.3f).build());
+
 
     // GOLD
     public static final EntityType<GoldCarverEntity> GOLD_CARVER = Registry.register(Registries.ENTITY_TYPE,

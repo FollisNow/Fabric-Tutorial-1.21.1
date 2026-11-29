@@ -56,9 +56,9 @@ public final class BugTooltips {
         if (type == ModEntities.BEETLE) {
             beetle(tooltip, bugData, nbt, variantId, compact);
         } else if (type == ModEntities.MOTH) {
-            // ...unchanged
+            moth(tooltip, bugData, variantId);
         } else if (type == ModEntities.LOCUST) {
-            // ...unchanged
+            locust(tooltip, bugData, compact, variantId);
         } else if (type == ModEntities.SPIDERLING) {
             spiderling(tooltip, bugData, nbt);
         } else if (type == ModEntities.LARVAE && stack != null) {
@@ -69,13 +69,29 @@ public final class BugTooltips {
             tooltip.add(Text.translatable(bugData.convertToKey()).withColor(darkGold.getRgb()));
         } else if (type == ModEntities.BOOKSKITO) {
             bookskito(tooltip, bugData, nbt, variantId, compact, registries);
+        } else if (type == ModEntities.ANT) {
+            ant(tooltip, bugData, variantId);
         } else {
             tooltip.add(Text.translatable(bugData.convertToKey()).formatted(Formatting.GRAY));
         }
     }
+
+
     // =====================================================================
     // Per-bug tooltips
     // =====================================================================
+    private static void locust(List<Text> tooltip, BugData bugData, boolean compact, int variantId) {
+        TextColor color = getColorOrDefault(LocustColors, variantId);
+        MutableText line = Text.translatable(bugData.convertToKey()).withColor(color.getRgb());
+        if (!compact) line.append(" ").append(Text.literal(LocustVariant.byId(variantId).getName()));
+        tooltip.add(line);
+    }
+
+    private static void moth(List<Text> tooltip, BugData bugData, int variantId) {
+        TextColor color = getColorOrDefault(MothColors, variantId);
+        tooltip.add(Text.translatable(bugData.convertToKey()).withColor(color.getRgb())
+                .append(" ").append(Text.literal(MothVariant.byId(variantId).getName())));
+    }
 
     private static void beetle(List<Text> tooltip, BugData bugData, NbtCompound nbt, int variantId, boolean compact) {
         Identifier geneId = Identifier.tryParse(nbt.getString("PotionGene"));
@@ -219,6 +235,12 @@ public final class BugTooltips {
         result.sort(Comparator.comparingInt((EnchantEntry e) -> -e.level())
                 .thenComparing(e -> e.name().getString()));
         return result;
+    }
+
+    private static void ant(List<Text> tooltip, BugData bugData, int variantId) {
+        TextColor color = getColorOrDefault(AntColors, variantId);
+        tooltip.add(Text.translatable(bugData.convertToKey()).withColor(color.getRgb())
+                .append(" ").append(Text.literal(MothVariant.byId(variantId).getName())));
     }
 
     // =====================================================================

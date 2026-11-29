@@ -1,13 +1,7 @@
 package net.follis.goldenscarabmod.util;
 
 import net.follis.goldenscarabmod.entity.ModEntities;
-import net.follis.goldenscarabmod.entity.custom.BeetleVariant;
-import net.follis.goldenscarabmod.entity.custom.LarvaeVariant;
-import net.follis.goldenscarabmod.entity.custom.LocustVariant;
-import net.follis.goldenscarabmod.entity.custom.MantisVariant;
-import net.follis.goldenscarabmod.entity.custom.MothVariant;
-import net.follis.goldenscarabmod.entity.custom.ScorpionVariant;
-import net.follis.goldenscarabmod.entity.custom.SpiderlingVariant;
+import net.follis.goldenscarabmod.entity.custom.*;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
@@ -59,7 +53,8 @@ public final class BugRegistry {
                 Map.entry(ModEntities.LOCUST, IBugVariants.LocustColors),
                 Map.entry(ModEntities.MANTIS, IBugVariants.MantisColors),
                 Map.entry(ModEntities.MOTH, IBugVariants.MothColors),
-                Map.entry(ModEntities.SPIDERLING, IBugVariants.SpiderlingColors)
+                Map.entry(ModEntities.SPIDERLING, IBugVariants.SpiderlingColors),
+                Map.entry(ModEntities.ANT, IBugVariants.AntColors)
         );
 
         static final Map<EntityType<?>, Class<?>> VARIANTS = Map.ofEntries(
@@ -69,7 +64,9 @@ public final class BugRegistry {
                 Map.entry(ModEntities.MOTH, MothVariant.class),
                 Map.entry(ModEntities.SPIDERLING, SpiderlingVariant.class),
                 Map.entry(ModEntities.SCORPION, ScorpionVariant.class),
-                Map.entry(ModEntities.LARVAE, LarvaeVariant.class)
+                Map.entry(ModEntities.LARVAE, LarvaeVariant.class),
+                Map.entry(ModEntities.BOOKSKITO, BookskitoEntity.class),
+                Map.entry(ModEntities.ANT, AntVariant.class)
         );
 
         static final Map<EntityType<?>, Item> ITEMS = Map.ofEntries(
@@ -81,7 +78,8 @@ public final class BugRegistry {
                 Map.entry(ModEntities.SCORPION, ModItems.SCORPION_ITEM),
                 Map.entry(ModEntities.LARVAE, ModItems.LARVAE_ITEM),
                 Map.entry(ModEntities.GOLDEN_SILVERFISH, ModItems.GOLDEN_SILVERFISH_ITEM),
-                Map.entry(ModEntities.BOOKSKITO, ModItems.BOOKSKITO_ITEM)
+                Map.entry(ModEntities.BOOKSKITO, ModItems.BOOKSKITO_ITEM),
+                Map.entry(ModEntities.ANT, ModItems.ANT_ITEM)
         );
     }
 }

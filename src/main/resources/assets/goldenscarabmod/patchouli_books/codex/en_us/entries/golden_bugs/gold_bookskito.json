@@ -28,6 +28,10 @@
     {
       "type": "patchouli:text",
       "text": "$(item)Mending$()$(br)A hurt bookskito that holds mending mends itself on the experience orbs it catches.$(br2)$(item)Glyphs$()$(br)Enchanting glyphs drift in its wake as it flies. The more enchantments it holds, the thicker they come."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Released$()$(br)When a gold bookskito dies from a malevolent spirit, what it learned is set free as experience."
     }
   ]
 }

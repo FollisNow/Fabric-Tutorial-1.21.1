@@ -30,6 +30,7 @@ public class ModEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagPro
                 .add(ModEntities.MOTH)
                 .add(ModEntities.SCORPION)
                 .add(ModEntities.GOLDEN_SILVERFISH)
-                .add(ModEntities.BOOKSKITO);
+                .add(ModEntities.BOOKSKITO)
+                .add(ModEntities.ANT);
     }
 }

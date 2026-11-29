@@ -81,6 +81,14 @@ public interface IBugVariants {
             TextColor.fromRgb(0x8B5A2B)      // REGULAR (brown)
     );
 
+    List<TextColor> AntColors = List.of(
+            darkGold,                        // GOLD
+            TextColor.fromRgb(0xF9BD23),      // REGULAR (brown)
+            TextColor.fromRgb(0xF2B66C)         // TERMITE (white)
+    );
+
+
+
     /**
      * List equivalent of Map.getOrDefault: returns the color at `index`,
      * or `fallback` if the index is out of bounds (negative or unassigned variant id).

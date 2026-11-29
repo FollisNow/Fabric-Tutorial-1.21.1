@@ -191,6 +191,7 @@ public class GoldenScarabMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(ModEntities.AMETHYST_BEE, AmethystBeeEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLDEN_SILVERFISH, GoldenSilverfishEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.BOOKSKITO, BookskitoEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(ModEntities.ANT, AntEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.BAMBOO_TRAP, BambooTrapEntity.setAttributes());
 
 		//Golden
@@ -199,6 +200,7 @@ public class GoldenScarabMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_CHANNELER, GoldChannelerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_BREEDER, GoldBreederEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_STALKER, GoldStalkerEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_STATUE, GoldStatueEntity.createStatueAttributes());
 
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLDEN_SWARM, GoldenSwarmEntity.createGoldenSwarmAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.KING_IN_YELLOW, KingInYellowEntity.createAttributes());
