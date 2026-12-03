@@ -34,8 +34,10 @@ public final class AntHarvestRules {
     }
 
     /** One possible result of a harvest: chance is rolled per attempt, then the count between min and max. */
-    public record Drop(Item item, int min, int max, float chance) {}
-
+    public record Drop(Item item, int min, int max, float chance, ItemStack proto) {
+        public Drop(Item item, int min, int max, float chance) { this(item, min, max, chance, new ItemStack(item)); }
+    }
+// anyRoom / roll: roomFor.applyAsInt(drop.proto())
     /**
      * What a block can give, in the order it is tried: the first drop that comes up AND has room in the colony
      * wins. If none does, the harvest produces nothing.
@@ -98,10 +100,13 @@ public final class AntHarvestRules {
             new Drop(Items.STICK, 1, 2, 1.0F)); // otherwise twigs, if the stick stack has room
     private static final List<Drop> RED_MUSHROOM_DROPS = List.of(new Drop(Items.RED_MUSHROOM, 1, 2, 1.0F));
     private static final List<Drop> BROWN_MUSHROOM_DROPS = List.of(new Drop(Items.BROWN_MUSHROOM, 1, 2, 1.0F));
+    private static final Map<Block, List<Drop>> MUSHROOM_DROPS = new ConcurrentHashMap<>();
 
     private static final List<Rule> RULES = List.of(
             // leaves: apples (rare) or twigs
             new Rule(state -> state.isIn(BlockTags.LEAVES), ALWAYS, state -> LEAF_DROPS, null, DEPLETE),
+
+
 
             // huge mushroom caps: same logic as leaves
             new Rule(state -> state.isOf(Blocks.BROWN_MUSHROOM_BLOCK) || state.isOf(Blocks.RED_MUSHROOM_BLOCK), ALWAYS,
@@ -116,7 +121,7 @@ public final class AntHarvestRules {
 
             // small mushrooms (vanilla, and any MushroomPlantBlock of yours): only while enough are left to regrow
             new Rule(state -> state.getBlock() instanceof MushroomPlantBlock, AntHarvestRules::enoughMushroomsLeft,
-                    state -> List.of(new Drop(state.getBlock().asItem(), 1, 1, 1.0F)), BREAK, 0),
+                    state -> MUSHROOM_DROPS.computeIfAbsent(state.getBlock(), b -> List.of(new Drop(b.asItem(), 1, 1, 1.0F))), BREAK, 0),
 
             // sugar cane: the top segment only, the rest keeps growing
             new Rule(state -> state.isOf(Blocks.SUGAR_CANE), AntHarvestRules::isTopOfCane,
@@ -142,7 +147,7 @@ public final class AntHarvestRules {
     /** Could any of the rule's drops be stored right now? If not, the harvest would be pointless. */
     public static boolean anyRoom(Rule rule, BlockState state, ToIntFunction<ItemStack> roomFor) {
         for (Drop drop : rule.output().drops(state)) {
-            if (roomFor.applyAsInt(new ItemStack(drop.item())) > 0) {
+            if (roomFor.applyAsInt(drop.proto()) > 0) {
                 return true;
             }
         }
@@ -156,7 +161,7 @@ public final class AntHarvestRules {
             if (drop.chance() < 1.0F && random.nextFloat() >= drop.chance()) {
                 continue;
             }
-            int room = roomFor.applyAsInt(new ItemStack(drop.item()));
+            int room = roomFor.applyAsInt(drop.proto());
             if (room <= 0) {
                 continue;
             }

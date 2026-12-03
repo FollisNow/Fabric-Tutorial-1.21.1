@@ -148,15 +148,16 @@ public class SurfaceNavigation extends MobNavigation {
      * up instead of walking toward it blindly (which on a wall or ceiling just circles the nearest corner).
      */
     public boolean startMovingToBlock(BlockPos target, double speed, boolean touch) {
-        Path path = this.findPathTo(target, 0);
-        this.entityDriven = true;
-        this.lastRefreshAge = this.entity.age;
         this.speed = speed;
-        // already on its way to this very block: keep the plan, planning is the expensive part
-        if (target.equals(this.blockTarget) && this.entityDriven && (this.route != null || !this.isIdle())) {
+        // already on its way to this very block: keep the plan (planning AND the vanilla path search are the expensive part)
+        if (target.equals(this.blockTarget) && (this.route != null || !this.isIdle())) {
+            this.entityDriven = true;
             this.lastRefreshAge = this.entity.age;
             return true;
         }
+        Path path = this.findPathTo(target, 0);
+        this.entityDriven = true;
+        this.lastRefreshAge = this.entity.age;
         // A jumping or falling ant has no floor under it: a plan made from here starts from a node that does not exist.
         if (!this.onSurface() && !this.entity.isOnGround() && !this.entity.isTouchingWater()) {
             return true; // plan at the next re-plan, once it has landed
@@ -204,6 +205,7 @@ public class SurfaceNavigation extends MobNavigation {
             return; // planning is throttled: goals call startMovingTo every tick
         }
         this.lastPlanAge = age;
+        this.routeAge = age;
         if (!(this.entity instanceof SurfaceClinger clinger)) {
             return;
         }

@@ -1,5 +1,7 @@
 package net.follis.goldenscarabmod.block.entity.custom;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.follis.goldenscarabmod.block.custom.AntColonyBlock;
 import net.follis.goldenscarabmod.block.custom.AntColonyType;
 import net.follis.goldenscarabmod.block.entity.ModBlockEntities;
@@ -71,7 +73,9 @@ public class AntColonyBlockEntity extends BlockEntity {
     private static final int HARVEST_RADIUS = 64;
     private static final int HARVEST_HEIGHT = 32;
     private static final int SWEEP_INTERVAL = 2;          // ticks between sweep steps
-    private static final int MAX_HARVEST_SPOTS = 64;
+    private static final int MAX_HARVEST_SPOTS = 96;   // was 64
+    private static final int MAX_SPOTS_PER_RULE = 16;
+    private final Map<AntHarvestRules.Rule, Integer> spotsPerRule = new IdentityHashMap<>();
     private static final int MAX_SECTION_VISITS = 32;     // sections looked at per step; most cost a palette check at most
     private static final int SECTION_RESCAN_TICKS = 600;  // a section that was really scanned is left alone for 30 s
     private static final int ITEM_SCAN_INTERVAL = 40;
@@ -79,8 +83,9 @@ public class AntColonyBlockEntity extends BlockEntity {
     private static final int CRAFT_CLAIM_TICKS = 600;
     private static final int MAX_WORKERS = 16;
     private static final int BOOST_TICKS = 20 * 90;      // sugar: Speed II for 90 s
+    /** OPT: after an ask that found nothing, every other ask is answered "nothing" for this long without scanning. */
+    private static final int NO_TASK_BACKOFF = 10;
 
-    private static final int REGION_SHIFT = 3;                   // 8x8x8 regions
     private static final int REGION_BLOCK_TICKS = 20 * 60 * 5;   // a given-up region is skipped for 5 minutes
 
     /** How harvesting has gone in one region (transient). */
@@ -106,6 +111,9 @@ public class AntColonyBlockEntity extends BlockEntity {
     private int respawnCooldown = RESPAWN_INTERVAL;
     private int broodCooldown = BROOD_INTERVAL;
 
+    /** OPT: spreads colonies over the tick, computed once instead of every tick. */
+    private final int tickOffset;
+
     // ---- task board (transient: claims are rebuilt as ants ask for work)
     /** owner == null: nobody is working on it, but it is off limits until "until" (failed or depleted). */
     private record Claim(@Nullable UUID owner, long until) {}
@@ -115,7 +123,10 @@ public class AntColonyBlockEntity extends BlockEntity {
     private final List<AntTask.Craft> activeCrafts = new ArrayList<>();
     private List<ItemEntity> itemCache = List.of();
     private long itemCacheTime = -ITEM_SCAN_INTERVAL;
-    private final List<BlockPos> harvestSpots = new ArrayList<>();
+    /** OPT: a set, not a list: contains() and remove() run in the scan loop. Insertion order is kept. */
+    private final Set<BlockPos> harvestSpots = new LinkedHashSet<>();
+    /** OPT: negative cache for assignTask. */
+    private long noTaskUntil;
 
     // ---- debug counters shown by describe()
     private int debugAsks;
@@ -125,6 +136,7 @@ public class AntColonyBlockEntity extends BlockEntity {
 
     public AntColonyBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ANT_COLONY_BE, pos, state);
+        this.tickOffset = Math.floorMod(pos.hashCode(), 20);
     }
 
     // =====================================================================
@@ -286,6 +298,9 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
         this.debugAsks++;
         long now = serverWorld.getTime();
+        if (now < this.noTaskUntil) {
+            return null; // OPT: somebody just looked and found nothing
+        }
         this.itemClaims.values().removeIf(claim -> claim.until() <= now);
         this.blockClaims.values().removeIf(claim -> claim.until() <= now);
         this.activeCrafts.removeIf(craft -> craft.expiresAt() <= now); // its ant died or left: nothing was reserved
@@ -313,6 +328,7 @@ public class AntColonyBlockEntity extends BlockEntity {
                 return harvest;
             }
         }
+        this.noTaskUntil = now + NO_TASK_BACKOFF;
         return null;
     }
 
@@ -381,13 +397,20 @@ public class AntColonyBlockEntity extends BlockEntity {
         long now = world.getTime();
         BlockPos best = null;
         double bestScore = Double.MAX_VALUE;
+        LongSet busy = null; // OPT: regions with a worker in them, built once per ask and only if needed
         for (BlockPos spot : this.harvestSpots) {
             if (this.blockClaims.containsKey(spot.asLong()) || !world.isChunkLoaded(spot)) {
                 continue;
             }
-            Region region = this.regions.get(regionKey(spot));
-            if ((region == null || region.ok == 0) && this.regionBusy(spot)) {
-                continue; // an unproven region gets one worker at a time; the first success opens it to everyone
+            long key = regionKey(spot.asLong());
+            Region region = this.regions.get(key);
+            if (region == null || region.ok == 0) {
+                if (busy == null) {
+                    busy = this.busyRegions();
+                }
+                if (busy.contains(key)) {
+                    continue; // an unproven region gets one worker at a time; the first success opens it to everyone
+                }
             }
             if (region != null && region.blockedUntil > now) {
                 continue;
@@ -506,7 +529,7 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
         if (this.getTier() >= HARVEST_TIER) {
             // spread colonies over the tick instead of letting every one of them scan on the same tick
-            long time = world.getTime() + Math.floorMod(this.pos.hashCode(), 20);
+            long time = world.getTime() + this.tickOffset;
             if (time % SWEEP_INTERVAL == 0) {
                 this.sweepStep(world);
             }
@@ -592,23 +615,26 @@ public class AntColonyBlockEntity extends BlockEntity {
             this.respawnCooldown = RESPAWN_INTERVAL;
         }
     }
-    private static long regionKey(BlockPos p) {
-        return BlockPos.asLong(p.getX() >> 4, p.getY() >> 3, p.getZ() >> 4); // 16 x 8 x 16: a whole cluster is one region
+
+    /** 16 x 8 x 16: a whole cluster is one region. Takes a packed BlockPos (BlockPos.asLong). */
+    private static long regionKey(long packedPos) {
+        return BlockPos.asLong(BlockPos.unpackLongX(packedPos) >> 4, BlockPos.unpackLongY(packedPos) >> 3,
+                BlockPos.unpackLongZ(packedPos) >> 4);
     }
 
-    /** Is an ant already working in this region? */
-    private boolean regionBusy(BlockPos spot) {
-        long key = regionKey(spot);
+    /** OPT: every region that has an ant working in it right now. Replaces the old per-spot regionBusy() scan. */
+    private LongSet busyRegions() {
+        LongSet busy = new LongOpenHashSet();
         for (Map.Entry<Long, Claim> entry : this.blockClaims.entrySet()) {
-            if (entry.getValue().owner() != null && regionKey(BlockPos.fromLong(entry.getKey())) == key) {
-                return true;
+            if (entry.getValue().owner() != null) {
+                busy.add(regionKey(entry.getKey()));
             }
         }
-        return false;
+        return busy;
     }
 
     private boolean isRegionBlocked(BlockPos p, long now) {
-        Region region = this.regions.get(regionKey(p));
+        Region region = this.regions.get(regionKey(p.asLong()));
         return region != null && region.blockedUntil > now;
     }
 
@@ -618,7 +644,7 @@ public class AntColonyBlockEntity extends BlockEntity {
             return;
         }
         long now = this.world.getTime();
-        Region region = this.regions.computeIfAbsent(regionKey(harvest.pos()), key -> new Region());
+        Region region = this.regions.computeIfAbsent(regionKey(harvest.pos().asLong()), key -> new Region());
         if (success) {
             region.ok++;
             region.fail = 0;
@@ -626,7 +652,7 @@ public class AntColonyBlockEntity extends BlockEntity {
             this.debugDone++;
         } else {
             this.debugFailed++;
-            int patience = region.ok == 0 ? 2 : 4; // a region that has worked before gets more patience
+            int patience = region.ok == 0 ? 4 : 8; // a region that has worked before gets more patience
             if (++region.fail >= patience) {
                 region.blockedUntil = now + REGION_BLOCK_TICKS;
                 region.fail = 0; // a fresh start when the block expires: a few more tries, then blocked again
@@ -649,6 +675,7 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
         return true;
     }
+
     private void buildSweep(ServerWorld world) {
         int minCx = (this.pos.getX() - HARVEST_RADIUS) >> 4;
         int maxCx = (this.pos.getX() + HARVEST_RADIUS) >> 4;
@@ -731,8 +758,9 @@ public class AntColonyBlockEntity extends BlockEntity {
         for (int y = minY; y <= maxY; y++) {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int x = minX; x <= maxX; x++) {
-                    if (AntHarvestRules.match(section.getBlockState(x, y, z)) == null) {
-                        continue; // the common case: one cached lookup
+                    AntHarvestRules.Rule rule = AntHarvestRules.match(section.getBlockState(x, y, z));
+                    if (rule == null || this.spotsPerRule.getOrDefault(rule, 0) >= MAX_SPOTS_PER_RULE) {
+                        continue;
                     }
                     cursor.set(baseX + x, baseY + y, baseZ + z);
                     if (this.blockClaims.containsKey(cursor.asLong())
@@ -741,9 +769,9 @@ public class AntColonyBlockEntity extends BlockEntity {
                             || AntHarvestRules.approachCell(world, cursor, nest) == null) {
                         continue;
                     }
-                    BlockPos spot = cursor.toImmutable();
-                    if (!this.harvestSpots.contains(spot)) {
-                        this.harvestSpots.add(spot);
+                    // add() on a set ignores duplicates, so no contains() needed
+                    if (this.harvestSpots.add(cursor.toImmutable())) {
+                        this.spotsPerRule.merge(rule, 1, Integer::sum);
                         if (this.harvestSpots.size() >= MAX_HARVEST_SPOTS) {
                             return true;
                         }
@@ -757,9 +785,19 @@ public class AntColonyBlockEntity extends BlockEntity {
     /** Drops spots that vanished (decay, broken), unloaded, or got claimed or depleted. Cheap: at most 64 lookups. */
     private void validateSpots(ServerWorld world) {
         long now = world.getTime();
-        this.harvestSpots.removeIf(p -> !world.isChunkLoaded(p) || this.blockClaims.containsKey(p.asLong())
-                || this.isRegionBlocked(p, now) || AntHarvestRules.match(world.getBlockState(p)) == null);
+        this.spotsPerRule.clear();
+        Iterator<BlockPos> it = this.harvestSpots.iterator();
+        while (it.hasNext()) {
+            BlockPos p = it.next();
+            AntHarvestRules.Rule rule = world.isChunkLoaded(p) ? AntHarvestRules.match(world.getBlockState(p)) : null;
+            if (rule == null || this.blockClaims.containsKey(p.asLong()) || this.isRegionBlocked(p, now)) {
+                it.remove();
+                continue;
+            }
+            this.spotsPerRule.merge(rule, 1, Integer::sum);
+        }
     }
+
     /** Lazy init (first server tick) so placement, world generation and structure templates all behave the same. */
     private void initialize(ServerWorld world) {
         this.colonyId = UUID.randomUUID();

@@ -3,8 +3,7 @@ package net.follis.goldenscarabmod.entity.custom;
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.block.entity.custom.AntColonyBlockEntity;
 import net.follis.goldenscarabmod.entity.ModEntities;
-import net.follis.goldenscarabmod.entity.colony.AntDeliverGoal;
-import net.follis.goldenscarabmod.entity.colony.AntForageGoal;
+import net.follis.goldenscarabmod.entity.colony.AntColonyWorkGoal;
 import net.follis.goldenscarabmod.entity.surface.SurfaceClinger;
 import net.follis.goldenscarabmod.entity.surface.SurfaceCrawl;
 import net.follis.goldenscarabmod.entity.surface.SurfaceMoveControl;
@@ -12,10 +11,8 @@ import net.follis.goldenscarabmod.entity.surface.SurfaceNavigation;
 import net.follis.goldenscarabmod.entity.surface.SurfaceWanderGoal;
 import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.AnimalMateGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.ai.TargetPredicate;
+import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -42,10 +39,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     private static final TrackedData<Integer> DATA_ID_TYPE_VARIANT =
@@ -57,8 +51,8 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     /** Items an ant carries per trip. */
     public static final int CARRY_CAPACITY = 4;
 
-    /** Server only: ticks until the ant may look for work again (nothing found, or a task just failed). */
-    private int workCooldown;
+    /** Server only: age value at which the ant may work again */
+    private int workReadyAge;
 
     /** The face the ant clings to: the direction from the ant TOWARD its block. -1 = normal ground mode. */
     private static final TrackedData<Integer> SURFACE =
@@ -110,9 +104,8 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new AntMeleeGoal(this, 1.2D)); // only runs while angry (see AngerableBugEntity)
-        this.goalSelector.add(2, new AntDeliverGoal(this, 1.0D));
-        this.goalSelector.add(3, new AntForageGoal(this, 1.0D));
-        this.goalSelector.add(3, new AnimalMateGoal(this, 1.15D));
+        this.goalSelector.add(2, new AntColonyWorkGoal(this, 1.0D));
+        this.goalSelector.add(3, new AntMateGoal(this, 1.15D));
         this.goalSelector.add(4, new TemptGoal(this, 1.25D, this::foodSelector, false));
         this.goalSelector.add(5, new SurfaceWanderGoal<>(this, 1.0D));
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 1.0D) {
@@ -255,9 +248,6 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         if (!this.getWorld().isClient && (this.age + this.getId()) % 100 == 0) {
             this.checkColonyStillExists();
         }
-        if (!this.getWorld().isClient && this.workCooldown > 0) {
-            this.workCooldown--;
-        }
         this.surfaceCrawl.tick();
         if (this.getWorld().isClient()) {
             this.idleAnimationState.startIfNotRunning(this.age);
@@ -310,9 +300,8 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
 
     public void setCarried(ItemStack stack) { this.dataTracker.set(CARRIED, stack); }
 
-    public int getWorkCooldown() { return this.workCooldown; }
-
-    public void setWorkCooldown(int ticks) { this.workCooldown = ticks; }
+    public boolean canWork() { return this.age >= this.workReadyAge; }
+    public void setWorkCooldown(int ticks) { this.workReadyAge = this.age + ticks; }
 
     /** What an ant carried when it died is left on the ground (and the colony will fetch it again). */
     @Override
@@ -519,5 +508,78 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
 
     public float getWallLimbSpeed(float tickDelta) {
         return this.surfaceCrawl.getWallLimbSpeed(tickDelta);
+    }
+    /** AnimalMateGoal without the 3 s total limit, which a wall or ceiling crawler cannot meet. */
+    public class AntMateGoal extends Goal {
+        private static final TargetPredicate VALID_MATE =
+                TargetPredicate.createNonAttackable().setBaseMaxDistance(8.0).ignoreVisibility();
+        private static final int GIVE_UP_TICKS = 600; // 30 s to get there
+        private static final int CLOSE_TICKS = 20;    // 1 s next to each other, then breed
+
+        private final AnimalEntity animal;
+        private final double speed;
+        @Nullable private AnimalEntity mate;
+        private int ticks;
+        private int closeTicks;
+
+        public AntMateGoal(AnimalEntity animal, double speed) {
+            this.animal = animal;
+            this.speed = speed;
+            this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override
+        public boolean canStart() {
+            if (!this.animal.isInLove()) {
+                return false;
+            }
+            this.mate = this.findMate();
+            return this.mate != null;
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return this.mate != null && this.mate.isAlive() && this.mate.isInLove() && this.ticks < GIVE_UP_TICKS;
+        }
+
+        @Override
+        public void start() {
+            this.ticks = 0;
+            this.closeTicks = 0;
+        }
+
+        @Override
+        public void stop() {
+            this.mate = null;
+            this.ticks = 0;
+            this.closeTicks = 0;
+        }
+
+        @Override
+        public void tick() {
+            this.animal.getLookControl().lookAt(this.mate, 10.0F, this.animal.getMaxLookPitchChange());
+            this.animal.getNavigation().startMovingTo(this.mate, this.speed);
+            this.ticks++;
+            if (this.animal.squaredDistanceTo(this.mate) < 9.0 && ++this.closeTicks >= CLOSE_TICKS
+                    && this.animal.getWorld() instanceof ServerWorld world) {
+                this.animal.breed(world, this.mate);
+            }
+        }
+
+        @Nullable
+        private AnimalEntity findMate() {
+            List<? extends AnimalEntity> list = this.animal.getWorld().getTargets(
+                    AnimalEntity.class, VALID_MATE, this.animal, this.animal.getBoundingBox().expand(8.0));
+            double best = Double.MAX_VALUE;
+            AnimalEntity found = null;
+            for (AnimalEntity candidate : list) {
+                double dist = this.animal.squaredDistanceTo(candidate);
+                if (this.animal.canBreedWith(candidate) && dist < best) {
+                    found = candidate;
+                    best = dist;
+                }
+            }
+            return found;
+        }
     }
 }

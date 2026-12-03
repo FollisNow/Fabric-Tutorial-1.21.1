@@ -1,7 +1,6 @@
 package net.follis.goldenscarabmod.entity.surface;
 
 import net.follis.goldenscarabmod.GoldenScarabMod;
-import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -433,10 +432,13 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         this.wrap = null;
         this.settled = false;
         this.host.getNavigation().stop(); // the direct-walk target survives stop(), so the climb continues toward it
-        this.debug("attach to " + surface);
+        if (debug) this.debug("attach to " + surface);
     }
 
+    public static boolean debugDetach = true;
+
     private void detach(String why) {
+        Direction was = this.host.getSurface();
         this.host.setSurface(null);
         this.lastSupport = null;
         this.bounceBan = null;
@@ -444,6 +446,10 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         this.wallCooldown = 20;
         if (this.host.getNavigation() instanceof SurfaceNavigation nav) {
             nav.dropRoute();
+        }
+        if (debugDetach) {
+            GoldenScarabMod.LOGGER.info("[detach #{}] {} | was on {} | pos {}",
+                    this.host.getId(), why, was, this.host.getPos());
         }
         this.debug("detach: " + why);
     }
@@ -699,7 +705,14 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
             w.phases[w.phase] = rem.subtract(moved);
             w.blocked = moved.length() < wanted.length() * 0.5 ? w.blocked + 1 : 0;
             if (w.blocked > 8) {
-                this.detach("wrap blocked (" + w.surface + " around " + w.edge + ")");
+                Direction edge = w.edge;
+                Direction from = w.surface;
+                this.wrap = null;
+                if (w.phase == 0 && edge != this.bounceBan && this.touching(edge)) {
+                    this.switchSurface(edge, from); // something solid is in the way: it is a wall we did not detect
+                    return;
+                }
+                this.detach("wrap blocked, phase " + w.phase + " (" + from + " around " + edge + ")");
                 return;
             }
             if (w.phases[w.phase].length() > WRAP_EPS) {   // was 0.02

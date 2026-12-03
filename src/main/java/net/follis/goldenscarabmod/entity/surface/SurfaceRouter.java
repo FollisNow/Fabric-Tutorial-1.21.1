@@ -1,7 +1,7 @@
 package net.follis.goldenscarabmod.entity.surface;
 
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.follis.goldenscarabmod.GoldenScarabMod;
-import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -17,7 +17,7 @@ import java.util.PriorityQueue;
 
 /**
  * Route planning for crawlers, which vanilla ground pathfinding cannot do: A* over "surface nodes".
- *
+ * <p>
  * A node is (cell, face): the entity is in that (empty) cell and clings to the block next to it in direction face
  * (face DOWN = standing on the floor). Moves:
  * <ul>
@@ -36,6 +36,7 @@ public final class SurfaceRouter {
     private static final int RADIUS = 24;
     /** Goal reached when a node's cell is within this many blocks (squared) of the goal cell. */
     private static final double GOAL_RADIUS_SQ = 4.0;
+    private static final double HEURISTIC_WEIGHT = 1.6;
 
     private SurfaceRouter() {}
 
@@ -53,8 +54,6 @@ public final class SurfaceRouter {
      * touch = true:  goal is a SOLID block to work on: the route must end in a cell face-adjacent to it, exactly.
      *                No partial routes: "the closest we got" in mid-air is not connected to the block.
      */
-    private static final double HEURISTIC_WEIGHT = 1.6;
-
     @Nullable
     public static List<Node> findRoute(World world, BlockPos startCell, Direction startFace, BlockPos goal, boolean touch) {
         BlockPos origin = startCell.toImmutable();
@@ -63,6 +62,10 @@ public final class SurfaceRouter {
         if (isGoal(origin, goal, touch)) {
             return null; // already there
         }
+
+        // OPT: one solid-block cache per search. The same cells are asked about many times by neighbouring nodes.
+        Long2ByteOpenHashMap solids = new Long2ByteOpenHashMap();
+        solids.defaultReturnValue((byte) -1);
 
         Map<Node, Node> cameFrom = new HashMap<>();
         Map<Node, Double> cost = new HashMap<>();
@@ -93,7 +96,7 @@ public final class SurfaceRouter {
                 bestH = h;
                 best = cur;
             }
-            for (Node next : neighbours(world, cur, origin)) {
+            for (Node next : neighbours(world, cur, origin, solids)) {
                 double ng = g + (next.face() == cur.face() ? 1.0 : 1.5);
                 if (ng < cost.getOrDefault(next, Double.MAX_VALUE)) {
                     cost.put(next, ng);
@@ -111,11 +114,9 @@ public final class SurfaceRouter {
         }
 
         // a touch route must end exactly next to the block, but a goal beyond the search box can only be approached in hops
-        boolean farGoal = Math.abs(goal.getX() - origin.getX()) > RADIUS
-                || Math.abs(goal.getY() - origin.getY()) > RADIUS
-                || Math.abs(goal.getZ() - origin.getZ()) > RADIUS;
-        if (!reached && ((touch && !farGoal) || bestH > startH - 1.5)) {
-            return null;
+
+        if (!reached && bestH > startH - 1.5) {
+            return null; // no real progress: nothing useful to walk to
         }
 
         List<Node> route = new ArrayList<>();
@@ -134,7 +135,8 @@ public final class SurfaceRouter {
         double dist = Math.sqrt(n.pos().getSquaredDistance(goal));
         return touch ? Math.max(0.0, dist - 1.0) : dist;
     }
-    private static List<Node> neighbours(World world, Node n, BlockPos origin) {
+
+    private static List<Node> neighbours(World world, Node n, BlockPos origin, Long2ByteOpenHashMap solids) {
         List<Node> out = new ArrayList<>(6);
         BlockPos pos = n.pos();
         Direction face = n.face();
@@ -147,12 +149,12 @@ public final class SurfaceRouter {
                     || Math.abs(np.getZ() - origin.getZ()) > RADIUS) {
                 continue;
             }
-            if (solid(world, np)) {
+            if (solid(world, np, solids)) {
                 out.add(new Node(pos, d)); // inside corner: turn onto the face of that block
                 continue;
             }
             BlockPos nf = np.offset(face);
-            if (solid(world, nf)) {
+            if (solid(world, nf, solids)) {
                 out.add(new Node(np, face)); // same surface
             } else {
                 // outside corner: around the block's edge. From the floor (face DOWN) this is a ledge:
@@ -163,7 +165,14 @@ public final class SurfaceRouter {
         return out;
     }
 
-    private static boolean solid(World world, BlockPos pos) {
-        return !world.getBlockState(pos).getCollisionShape(world, pos).isEmpty();
+    /** OPT: cached per search (see findRoute). TODO: this still force-loads unloaded chunks near the search edge. */
+    private static boolean solid(World world, BlockPos pos, Long2ByteOpenHashMap cache) {
+        long key = pos.asLong();
+        byte v = cache.get(key);
+        if (v < 0) {
+            v = (byte) (world.getBlockState(pos).getCollisionShape(world, pos).isEmpty() ? 0 : 1);
+            cache.put(key, v);
+        }
+        return v == 1;
     }
 }

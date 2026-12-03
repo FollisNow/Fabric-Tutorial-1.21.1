@@ -101,7 +101,6 @@ public class GoldenScarabMod implements ModInitializer {
 		ModScreenHandlers.registerScreenHandlers();
 
 		ModRecipes.registerRecipes();
-		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, rm, ok) -> GoldBlockValues.invalidate());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> GoldBlockValues.invalidate());
 		ModDispenserBehaviourProvider.registerDispenserBehaviour();
 
@@ -127,10 +126,12 @@ public class GoldenScarabMod implements ModInitializer {
 		FuelRegistry.INSTANCE.add(ModItems.STARLIGHT_ASHES, 600);
 
 		SurfaceNavigation.debug = true;
-		SurfaceCrawl.debug = true;
+		SurfaceCrawl.debug = false;
 
-		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) ->
-				AntHarvestRules.clearCache());
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, rm, ok) -> {
+			GoldBlockValues.invalidate();
+			AntHarvestRules.clearCache();
+		});
 		// EVENTS
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
 			if(entity instanceof SheepEntity sheepEntity) {
