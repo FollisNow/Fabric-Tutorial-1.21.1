@@ -25,8 +25,11 @@ import net.follis.goldenscarabmod.effect.VenomEffects;
 import net.follis.goldenscarabmod.effect.VenomEvents;
 import net.follis.goldenscarabmod.enchantment.ModEnchantmentEffects;
 import net.follis.goldenscarabmod.entity.ModEntities;
+import net.follis.goldenscarabmod.entity.colony.AntHarvestRules;
 import net.follis.goldenscarabmod.entity.custom.*;
 import net.follis.goldenscarabmod.entity.flies.FlySwarmManager;
+import net.follis.goldenscarabmod.entity.surface.SurfaceCrawl;
+import net.follis.goldenscarabmod.entity.surface.SurfaceNavigation;
 import net.follis.goldenscarabmod.item.ModItemGroups;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.follis.goldenscarabmod.item.custom.CaddisflyCocoonItem;
@@ -123,7 +126,11 @@ public class GoldenScarabMod implements ModInitializer {
 
 		FuelRegistry.INSTANCE.add(ModItems.STARLIGHT_ASHES, 600);
 
+		SurfaceNavigation.debug = true;
+		SurfaceCrawl.debug = true;
 
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) ->
+				AntHarvestRules.clearCache());
 		// EVENTS
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
 			if(entity instanceof SheepEntity sheepEntity) {

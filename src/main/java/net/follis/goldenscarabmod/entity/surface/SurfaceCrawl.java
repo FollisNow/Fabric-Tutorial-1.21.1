@@ -44,7 +44,8 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
     private static final double FOOT = 0.05;
     /** After an inside-corner switch the entity may not go back to the surface it just left until it has crawled this far. */
     private static final double BOUNCE_TRAVEL = 0.75;
-
+    /** A wrap phase is finished when what is left is below this. Tiny on purpose: the hitbox must be clear of the block. */
+    private static final double WRAP_EPS = 0.001;
     /** An outside-corner wrap is spread over several ticks: at most this many blocks per tick. */
     private static final double WRAP_STEP = 0.15;
 
@@ -190,7 +191,28 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         this.attach(face);
         return true;
     }
-
+    /**
+     * Floor -> wall on purpose (route following): the ant is standing on a block and walks off its edge in direction
+     * edge, wrapping down onto the block's side face instead of falling. Only starts once the centre is at the edge.
+     */
+    public boolean tryDescend(Direction edge) {
+        if (this.host.isOnSurface() || !this.host.isOnGround() || edge.getAxis().isVertical()) {
+            return false;
+        }
+        Vec3d centre = this.host.getBoundingBox().getCenter();
+        Box support = this.supportAt(centre, Direction.DOWN);
+        if (support == null) {
+            return false;
+        }
+        Vec3d step = Vec3d.of(edge.getVector());
+        if (this.hasSupportAt(centre.add(step.multiply(0.35)), Direction.DOWN)) {
+            return false; // not at the edge yet: keep walking
+        }
+        this.attach(Direction.DOWN);   // surface mode on the floor, transient: the wrap lands us on the side face
+        this.lastSupport = support;
+        this.wrapAround(Direction.DOWN, step.multiply(0.1), centre);
+        return true;
+    }
     /** A random point on the plane the entity is clinging to, within range blocks. */
     @Nullable
     public Vec3d pickSurfacePoint(double range) {
@@ -386,12 +408,20 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
             this.host.getNavigation().stop();
             if (this.host.getNavigation() instanceof SurfaceNavigation nav) {
                 nav.clearDirectTarget();
+                nav.dropRoute();
             }
             this.host.setSurface(null);
             this.wallCooldown = 60;        // no re-attaching for 3 seconds
             // small hop toward the centre of the block we're in, which takes us off the corner
             Vec3d toCentre = Vec3d.ofBottomCenter(this.host.getBlockPos()).subtract(this.host.getPos());
             this.host.addVelocity(toCentre.x * 0.4, 0.25, toCentre.z * 0.4);
+        }
+    }
+
+    /** The route asks for this surface on purpose (an inside corner it was planned through): the anti-bounce ban must not refuse it. */
+    public void allowSurface(Direction face) {
+        if (this.bounceBan == face) {
+            this.bounceBan = null;
         }
     }
 
@@ -412,6 +442,9 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
         this.bounceBan = null;
         this.wrap = null;
         this.wallCooldown = 20;
+        if (this.host.getNavigation() instanceof SurfaceNavigation nav) {
+            nav.dropRoute();
+        }
         this.debug("detach: " + why);
     }
 
@@ -658,7 +691,7 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
 
         Vec3d rem = w.phases[w.phase];
         double len = rem.length();
-        if (len > 0.02) {
+        if (len > WRAP_EPS) {                      // was 0.02
             Vec3d wanted = len > WRAP_STEP ? rem.multiply(WRAP_STEP / len) : rem;
             Vec3d before = this.host.getBoundingBox().getCenter();
             this.slide(wanted);
@@ -669,7 +702,7 @@ public class SurfaceCrawl<T extends MobEntity & SurfaceClinger> {
                 this.detach("wrap blocked (" + w.surface + " around " + w.edge + ")");
                 return;
             }
-            if (w.phases[w.phase].length() > 0.02) {
+            if (w.phases[w.phase].length() > WRAP_EPS) {   // was 0.02
                 return;
             }
         }

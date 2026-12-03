@@ -7,14 +7,10 @@
       "type": "patchouli:text",
       "text": "Beetles buzz around crops and help them grow, and they are harmless."
     },
-    { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:0}", "name": "Omen", "text": "Common in mushroom fields. Aggressive, except toward gold wearers." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:1}", "name": "Rose Chafer", "text": "Plains and meadows." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:2}", "name": "Ladybug", "text": "Sunflower plains, flower forests, cherry groves." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:3}", "name": "Bark", "text": "Forests and groves." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:4}", "name": "Rhinoceros", "text": "Dark forests." },
-    {
-      "type": "patchouli:text",
-      "text": "$(item)Potion gene$()$(br)An omen beetle can carry a potion effect. Its sting passes the effect on for a few seconds, and the beetle itself becomes immune to potion effects."    },
     {
       "type": "patchouli:text",
       "text": "$(item)Breeding$()$(br)Flowers breed beetles. A child takes the colour of either parent."    }

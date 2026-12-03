@@ -44,6 +44,8 @@ public abstract class AngerableBugEntity extends AnimalEntity implements Angerab
     @Nullable
     private UUID angryAt;
 
+    protected int targetCheckInterval() { return 10; }
+
     protected AngerableBugEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
     }
@@ -125,12 +127,12 @@ public abstract class AngerableBugEntity extends AnimalEntity implements Angerab
     protected void addCombatTargetGoals() {
         this.targetSelector.add(1, new BugRevengeGoal(this).setGroupRevenge());
         this.targetSelector.add(2, new BugBiteTargetGoal(this));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, false,
+        this.targetSelector.add(3, new ActiveTargetGoal<>(this, MobEntity.class, this.targetCheckInterval(), false, false,
                 entity -> this.canFight()
                         && entity instanceof Monster
                         && !(entity instanceof CreeperEntity)
                         && !this.isWearingGoldOrImmune(entity)));
-        this.targetSelector.add(4, new ActiveTargetGoal<>(this, PlayerEntity.class, 5, false, false, this::shouldAngerAt));
+        this.targetSelector.add(4, new ActiveTargetGoal<>(this, PlayerEntity.class, this.targetCheckInterval() / 2, false, false, this::shouldAngerAt));
     }
 
     // =====================================================================

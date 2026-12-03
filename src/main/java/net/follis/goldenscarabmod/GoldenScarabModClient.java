@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.block.entity.ModBlockEntities;
+import net.follis.goldenscarabmod.block.entity.renderer.AntColonyBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.GoldenHotelBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.GoldenPedestalBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.TrappedSkullBlockEntityRenderer;
@@ -166,6 +167,9 @@ public class GoldenScarabModClient implements ClientModInitializer {
         BlockEntityRendererFactories.register(ModBlockEntities.TRAPPED_SKULL_BE, TrappedSkullBlockEntityRenderer::new);
 
         HandledScreens.register(ModScreenHandlers.GROWTH_CHAMBER_SCREEN_HANDLER, GrowthChamberScreen::new);
+
+        BlockEntityRendererFactories.register(ModBlockEntities.ANT_COLONY_BE, AntColonyBlockEntityRenderer::new);
+
 
         FlashOverlay.register();
         FireWaveClient.register();

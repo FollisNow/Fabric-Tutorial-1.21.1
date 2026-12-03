@@ -1,0 +1,16 @@
+{
+  "name": "Ant",
+  "category": "goldenscarabmod:bugs",
+  "icon": "goldenscarabmod:ant_item",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ants seem fragile and feeble but do not be fooled, their power comes from number."
+    },
+    { "type": "patchouli:entity", "entity": "goldenscarabmod:ant{Variant:1}", "name": "Brown", "text": "Location unknown." },
+    { "type": "patchouli:entity", "entity": "goldenscarabmod:ant{Variant:2}", "name": "Termite", "text": "Location unknown." },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Breeding$()$(br)Flowers breed ants."    }
+  ]
+}

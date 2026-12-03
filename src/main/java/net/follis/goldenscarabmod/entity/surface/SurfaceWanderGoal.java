@@ -2,6 +2,7 @@ package net.follis.goldenscarabmod.entity.surface;
 
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.EnumSet;
@@ -14,6 +15,7 @@ public class SurfaceWanderGoal<T extends MobEntity & SurfaceClinger> extends Goa
     private int ticks;
     private int noProgress;
     private double bestDistance;
+    private Direction startSurface;
 
     public SurfaceWanderGoal(T mob, double speed) {
         this.mob = mob;
@@ -32,6 +34,7 @@ public class SurfaceWanderGoal<T extends MobEntity & SurfaceClinger> extends Goa
 
     @Override
     public void start() {
+        this.startSurface = this.mob.getSurface();
         // a leftover direct-walk target would override this goal
         if (this.mob.getNavigation() instanceof SurfaceNavigation nav) {
             nav.clearDirectTarget();
@@ -44,7 +47,7 @@ public class SurfaceWanderGoal<T extends MobEntity & SurfaceClinger> extends Goa
     @Override
     public boolean shouldContinue() {
         return this.mob.isOnSurface() && this.ticks < 160 && this.noProgress < 30
-                && this.mob.getSurfaceCrawl().surfaceDistanceTo(this.target) > 0.3;
+                && this.mob.getSurfaceCrawl().surfaceDistanceTo(this.target) > 0.3 && this.mob.getSurface() == this.startSurface;
     }
 
     @Override

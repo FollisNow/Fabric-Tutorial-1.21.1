@@ -52,6 +52,10 @@ public class ModBlockEntities {
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "amethyst_bee_hive_be"),
                     BlockEntityType.Builder.create(AmethystBeeHiveBlockEntity::new, ModBlocks.AMETHYST_BEE_HIVE).build(null));
 
+    public static final BlockEntityType<AntColonyBlockEntity> ANT_COLONY_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "ant_colony_be"),
+                    BlockEntityType.Builder.create(AntColonyBlockEntity::new,
+                            ModBlocks.ANT_COLONY_STUMP, ModBlocks.ANT_COLONY_GOLDEN_STUMP).build(null));
 
     public static void registerBlockEntities() {
         LOGGER.info("Registering Block Entities for " + GoldenScarabMod.MOD_ID);

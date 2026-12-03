@@ -1,12 +1,15 @@
 package net.follis.goldenscarabmod.entity.custom;
 
+import net.follis.goldenscarabmod.GoldenScarabMod;
+import net.follis.goldenscarabmod.block.entity.custom.AntColonyBlockEntity;
 import net.follis.goldenscarabmod.entity.ModEntities;
+import net.follis.goldenscarabmod.entity.colony.AntDeliverGoal;
+import net.follis.goldenscarabmod.entity.colony.AntForageGoal;
 import net.follis.goldenscarabmod.entity.surface.SurfaceClinger;
 import net.follis.goldenscarabmod.entity.surface.SurfaceCrawl;
 import net.follis.goldenscarabmod.entity.surface.SurfaceMoveControl;
 import net.follis.goldenscarabmod.entity.surface.SurfaceNavigation;
 import net.follis.goldenscarabmod.entity.surface.SurfaceWanderGoal;
-import net.follis.goldenscarabmod.util.IBugVariants;
 import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -17,7 +20,6 @@ import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -43,16 +45,30 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
-public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClinger {
+public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     private static final TrackedData<Integer> DATA_ID_TYPE_VARIANT =
             DataTracker.registerData(AntEntity.class, TrackedDataHandlerRegistry.INTEGER);
+
+    private static final TrackedData<ItemStack> CARRIED =
+            DataTracker.registerData(AntEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+
+    /** Items an ant carries per trip. */
+    public static final int CARRY_CAPACITY = 4;
+
+    /** Server only: ticks until the ant may look for work again (nothing found, or a task just failed). */
+    private int workCooldown;
+
     /** The face the ant clings to: the direction from the ant TOWARD its block. -1 = normal ground mode. */
     private static final TrackedData<Integer> SURFACE =
             DataTracker.registerData(AntEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
     /** Wall / ceiling crawling: all the logic lives in the surface package. */
     private final SurfaceCrawl<AntEntity> surfaceCrawl;
+
+    /** true: log (with a stack trace) every time something tries to make an ant fight another ant. */
+    private static final boolean LOG_ANT_VS_ANT = true;
 
     /** Entity status that starts the attack animation on the clients. */
     private static final byte STATUS_ATTACK = 100;
@@ -93,7 +109,9 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
-
+        this.goalSelector.add(1, new AntMeleeGoal(this, 1.2D)); // only runs while angry (see AngerableBugEntity)
+        this.goalSelector.add(2, new AntDeliverGoal(this, 1.0D));
+        this.goalSelector.add(3, new AntForageGoal(this, 1.0D));
         this.goalSelector.add(3, new AnimalMateGoal(this, 1.15D));
         this.goalSelector.add(4, new TemptGoal(this, 1.25D, this::foodSelector, false));
         this.goalSelector.add(5, new SurfaceWanderGoal<>(this, 1.0D));
@@ -103,6 +121,53 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
                 return !AntEntity.this.isOnSurface() && super.canStart();
             }
         });
+
+        this.addCombatTargetGoals(); // revenge (group), players while angry, monsters: same as the other bugs
+    }
+
+    /** Babies never fight. Add a variant check here if only some ants should (e.g. variant == GOLD). */
+    @Override
+    public boolean canFight() {
+        return !this.isBaby();
+    }
+
+    /** With thousands of ants every target scan is a world query: scan far less often than the base default (10). */
+    @Override
+    protected int targetCheckInterval() {
+        return 40;
+    }
+
+    /**
+     * Melee goal that also works while clinging. Vanilla's canStart() needs a ground path to the target, and there is
+     * none on a wall or ceiling, so an angry ant on a surface would never start the chase. The chase itself
+     * (startMovingTo -> SurfaceNavigation) plans the surface changes needed to reach the target.
+     */
+    static class AntMeleeGoal extends BugMeleeGoal {
+        private final AntEntity ant;
+
+        AntMeleeGoal(AntEntity ant, double speed) {
+            super(ant, speed, true);
+            this.ant = ant;
+        }
+
+        @Override
+        public boolean canStart() {
+            if (super.canStart()) {
+                return true;
+            }
+            LivingEntity target = this.ant.getTarget();
+            return this.ant.isOnSurface() && this.ant.canFight() && this.ant.hasAngerTime()
+                    && target != null && target.isAlive();
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            // the chase calls startMovingTo only every few ticks: keep the entity-driven walk alive in between
+            if (this.ant.getNavigation() instanceof SurfaceNavigation nav) {
+                nav.keepEntityTargetAlive();
+            }
+        }
     }
 
     private boolean foodSelector(ItemStack stack) {
@@ -121,7 +186,7 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 4)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.35)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.5)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 20);
     }
 
@@ -134,6 +199,10 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
     public boolean tryAttack(Entity target) {
         if (!this.getWorld().isClient) {
             this.getWorld().sendEntityStatus(this, STATUS_ATTACK);
+        }
+        // Clear the victim's invulnerability frames first: every ant of the swarm deals its full damage.
+        if (target instanceof LivingEntity) {
+            target.timeUntilRegen = 0;
         }
         return super.tryAttack(target);
     }
@@ -152,22 +221,108 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
         return false;
     }
 
+    /**
+     * Ants never fight each other. Whatever sets the target (revenge, a goal, another mod) is refused here, and the
+     * stack trace in the log says who tried.
+     */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target instanceof AntEntity) {
+            if (LOG_ANT_VS_ANT) {
+                GoldenScarabMod.LOGGER.warn("Ant #{} was given ant #{} as a target", this.getId(), target.getId(),
+                        new Throwable("who set the target"));
+            }
+            return;
+        }
+        super.setTarget(target);
+    }
+
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (source.isOf(DamageTypes.CRAMMING))
+        if (source.getAttacker() instanceof AntEntity && source.getAttacker() != this) {
+            if (LOG_ANT_VS_ANT) {
+                GoldenScarabMod.LOGGER.warn("Ant #{} was damaged by ant #{} ({})", this.getId(),
+                        source.getAttacker().getId(), source.getName());
+            }
             return false;
+        }
         return super.damage(source, amount);
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (!this.getWorld().isClient && (this.age + this.getId()) % 100 == 0) {
+            this.checkColonyStillExists();
+        }
+        if (!this.getWorld().isClient && this.workCooldown > 0) {
+            this.workCooldown--;
+        }
         this.surfaceCrawl.tick();
         if (this.getWorld().isClient()) {
             this.idleAnimationState.startIfNotRunning(this.age);
         }
     }
 
+    // =====================================================================
+    // Colony
+    // =====================================================================
+    @Nullable private UUID colonyId;
+    @Nullable private BlockPos colonyPos;
+
+    public void joinColony(UUID id, BlockPos nest) {
+        this.colonyId = id;
+        this.colonyPos = nest.toImmutable();
+    }
+
+    public boolean belongsTo(UUID id, BlockPos nest) {
+        return id.equals(this.colonyId) && nest.equals(this.colonyPos);
+    }
+
+    /** null = wild (no colony, broken nest, or its chunk is not loaded). Server side only. */
+    @Nullable
+    public AntColonyBlockEntity getColony() {
+        return AntColonyBlockEntity.find(this.getWorld(), this.colonyPos, this.colonyId);
+    }
+
+    public boolean isStray() {
+        return this.colonyId == null;
+    }
+
+    public void leaveColony() {
+        this.colonyId = null;
+        this.colonyPos = null;
+    }
+
+    /**
+     * Nest destroyed (or replaced by a new one with a new id): the ant becomes a stray again, so a nearby colony can
+     * adopt it. If the nest's chunk is not loaded we cannot tell, so we keep the membership.
+     */
+    private void checkColonyStillExists() {
+        if (this.colonyId == null || this.colonyPos == null || !this.getWorld().isChunkLoaded(this.colonyPos)) {
+            return;
+        }
+        if (this.getColony() == null) {
+            this.leaveColony();
+        }
+    }
+    public ItemStack getCarried() { return this.dataTracker.get(CARRIED); }
+
+    public void setCarried(ItemStack stack) { this.dataTracker.set(CARRIED, stack); }
+
+    public int getWorkCooldown() { return this.workCooldown; }
+
+    public void setWorkCooldown(int ticks) { this.workCooldown = ticks; }
+
+    /** What an ant carried when it died is left on the ground (and the colony will fetch it again). */
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        if (!this.getWorld().isClient && !this.getCarried().isEmpty()) {
+            this.dropStack(this.getCarried());
+            this.setCarried(ItemStack.EMPTY);
+        }
+    }
     // =====================================================================
     // Breeding
     // =====================================================================
@@ -186,6 +341,7 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
             if (baby.getVariant() == AntVariant.GOLD) {
                 world.playSound(null, this.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
+            if (this.colonyId != null) baby.joinColony(this.colonyId, this.colonyPos);
         }
         return baby;
     }
@@ -231,6 +387,7 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(DATA_ID_TYPE_VARIANT, 0);
+        builder.add(CARRIED, ItemStack.EMPTY);
         builder.add(SURFACE, -1);
     }
 
@@ -252,6 +409,13 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("Variant", this.getTypeVariant());
         this.surfaceCrawl.writeNbt(nbt);
+        if (this.colonyId != null && this.colonyPos != null) {
+            nbt.putUuid("ColonyId", this.colonyId);
+            nbt.putLong("ColonyPos", this.colonyPos.asLong());
+        }
+        if (!this.getCarried().isEmpty()) {
+            nbt.put("Carried", this.getCarried().encode(this.getRegistryManager()));
+        }
     }
 
     /**
@@ -268,8 +432,14 @@ public class AntEntity extends AnimalEntity implements IBugVariants, SurfaceClin
         super.readCustomDataFromNbt(nbt);
         this.dataTracker.set(DATA_ID_TYPE_VARIANT, nbt.getInt("Variant"));
         this.surfaceCrawl.readNbt(nbt);
+        if (nbt.containsUuid("ColonyId") && nbt.contains("ColonyPos")) {
+            this.colonyId = nbt.getUuid("ColonyId");
+            this.colonyPos = BlockPos.fromLong(nbt.getLong("ColonyPos"));
+        }
+        this.setCarried(nbt.contains("Carried")
+                ? ItemStack.fromNbt(this.getRegistryManager(), nbt.get("Carried")).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY);
     }
-
 
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,

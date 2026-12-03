@@ -54,6 +54,12 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ItemTags.PLANKS)
                 .add(ModBlocks.GOLDEN_PLANKS.asItem());
 
+        getOrCreateTagBuilder(ItemTags.BEE_FOOD)
+                .add(ModBlocks.AURORA_FIRE_MARIGOLD.asItem())
+                .add(ModBlocks.BLUE_MARIGOLD.asItem())
+                .add(ModBlocks.FOLLY_DIANTHUS.asItem())
+                .add(ModBlocks.PINK_DIANTHUS.asItem());
+
         getOrCreateTagBuilder(ModTags.Items.LAPIS_BLOCKS)
                 .add(Blocks.LAPIS_BLOCK.asItem())
                 .add(ModBlocks.LAPIS_STAIRS.asItem())
@@ -139,6 +145,25 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.GOLDEN_SPIDER_EYE)
                 .add(ModItems.LOCUST_GOLD);
 
+        getOrCreateTagBuilder(ModTags.Items.ANT_FOOD)
+                .addTag(ItemTags.BEE_FOOD)                       // flowers (nectar)
+                .addTag(ModTags.Items.GOLDEN_VEGETAL_FOOD)       // what gold ants eat
+                .add(Items.HONEY_BOTTLE, Items.HONEYCOMB)
+                .add(Items.COOKIE, Items.CAKE, Items.PUMPKIN_PIE)
+                .add(Items.APPLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES, Items.MELON_SLICE, Items.MELON, Items.PUMPKIN)
+                .add(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS,
+                        Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, Items.COCOA_BEANS)
+                .add(Items.WHEAT, Items.BREAD)
+                .add(Items.CARROT, Items.POTATO, Items.BEETROOT)
+                .add(Items.EGG, Items.BEEF, Items.PORKCHOP, Items.CHICKEN, Items.MUTTON, Items.RABBIT,
+                        Items.COD, Items.SALMON, Items.ROTTEN_FLESH)
+                .add(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);
+
+        getOrCreateTagBuilder(ModTags.Items.ANT_FORAGEABLE)
+                .addTag(ModTags.Items.ANT_FOOD)
+                .add(Items.STICK, Items.LEATHER, Items.FEATHER)
+                // crafting inputs and the boost fuel (kept out of ANT_FOOD so brood does not eat them)
+                .add(Items.SUGAR_CANE, Items.SUGAR, Items.STRING);
 
     }
 }

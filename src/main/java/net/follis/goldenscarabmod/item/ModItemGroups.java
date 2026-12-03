@@ -261,7 +261,8 @@ public class ModItemGroups {
                         entries.add(ModBlocks.CHAIR);
                         entries.add(ModBlocks.GROWTH_CHAMBER);
                         entries.add(ModBlocks.AMETHYST_BEE_HIVE);
-
+                        entries.add(ModBlocks.ANT_COLONY_STUMP);
+                        entries.add(ModBlocks.ANT_COLONY_GOLDEN_STUMP);
 
                     }).build());
 
