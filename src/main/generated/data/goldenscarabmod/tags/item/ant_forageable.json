@@ -3,6 +3,9 @@
     "#goldenscarabmod:ant_food",
     "minecraft:stick",
     "minecraft:leather",
-    "minecraft:feather"
+    "minecraft:feather",
+    "minecraft:sugar_cane",
+    "minecraft:sugar",
+    "minecraft:string"
   ]
 }

@@ -137,6 +137,8 @@ public class ModModelProvider extends FabricModelProvider {
         goldenWoodPool.fence(ModBlocks.GOLDEN_FENCE);
         goldenWoodPool.fenceGate(ModBlocks.GOLDEN_FENCE_GATE);
 
+        blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.DIRT_PILE);
+
         registerGoldPiles(blockStateModelGenerator);
 
         blockStateModelGenerator.registerNorthDefaultHorizontalRotation(ModBlocks.CHAIR);

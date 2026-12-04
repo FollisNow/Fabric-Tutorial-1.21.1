@@ -1,8 +1,7 @@
 {
   "values": [
+    "#minecraft:bee_food",
     "#goldenscarabmod:golden_vegetal_food",
-    "minecraft:sugar",
-    "minecraft:sugar_cane",
     "minecraft:honey_bottle",
     "minecraft:honeycomb",
     "minecraft:cookie",
@@ -35,6 +34,7 @@
     "minecraft:cod",
     "minecraft:salmon",
     "minecraft:rotten_flesh",
-    "#minecraft:bee_food"
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom"
   ]
 }

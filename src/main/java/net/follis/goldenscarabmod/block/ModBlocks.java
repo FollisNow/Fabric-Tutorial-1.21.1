@@ -313,6 +313,11 @@ public class ModBlocks {
             new AntColonyBlock(AntColonyType.STUMP, AbstractBlock.Settings.create().nonOpaque().strength(3f).requiresTool()));
     public static final Block ANT_COLONY_GOLDEN_STUMP = registerBlock("ant_colony_golden_stump",
             new AntColonyBlock(AntColonyType.GOLDEN_STUMP, AbstractBlock.Settings.create().nonOpaque().strength(3f).requiresTool()));
+
+    public static final Block DIRT_PILE = registerBlock("dirt_pile",
+            new Block(AbstractBlock.Settings.copy(Blocks.DIRT)));
+
+
     public static final Block GROWTH_CHAMBER = registerBlock("growth_chamber",
             new GrowthChamberBlock(AbstractBlock.Settings.create().strength(3f).requiresTool()));
 

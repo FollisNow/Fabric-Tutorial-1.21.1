@@ -292,6 +292,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .criterion(hasItem(Blocks.TRIPWIRE_HOOK), conditionsFromItem(Blocks.TRIPWIRE_HOOK))
                 .offerTo(exporter, Identifier.of(GoldenScarabMod.MOD_ID, "jaw_trap_block"));
 
+
+        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.DIRT_PILE)
+                .pattern(" # ")
+                .pattern("#^#")
+                .pattern(" # ")
+                .input('#', Items.STICK)
+                .input('^', Items.DIRT)
+                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
+                .offerTo(exporter);
+
         ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, ModItems.DART, 6).input('#', Items.GOLD_NUGGET).input('@', Items.FEATHER).pattern("##@");
         offerSmithingTrimRecipe(exporter, ModItems.KAUPEN_SMITHING_TEMPLATE, Identifier.of(GoldenScarabMod.MOD_ID, "kaupen"));
     }

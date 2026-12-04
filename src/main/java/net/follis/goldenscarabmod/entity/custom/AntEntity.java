@@ -51,6 +51,9 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     /** Items an ant carries per trip. */
     public static final int CARRY_CAPACITY = 4;
 
+    /** A target that gets this far outside the colony radius is let go (so it does not flicker at the border). */
+    private static final double COLONY_LEASH = 6.0;
+
     /** Server only: age value at which the ant may work again */
     private int workReadyAge;
 
@@ -227,6 +230,9 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
             }
             return;
         }
+        if (target != null && !this.isInColonyZone(target, 0.0)) {
+            return; // outside the colony's area: not worth fighting
+        }
         super.setTarget(target);
     }
 
@@ -245,6 +251,12 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     @Override
     public void tick() {
         super.tick();
+        if (!this.getWorld().isClient && (this.age + this.getId()) % 10 == 0) {
+            LivingEntity target = this.getTarget();
+            if (target != null && !this.isInColonyZone(target, COLONY_LEASH)) {
+                this.stopAnger(); // it ran out of the area: stop chasing
+            }
+        }
         if (!this.getWorld().isClient && (this.age + this.getId()) % 100 == 0) {
             this.checkColonyStillExists();
         }
@@ -296,6 +308,23 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
             this.leaveColony();
         }
     }
+
+    /** true if the entity is inside the area this ant's colony defends. Ants without a colony have no area. */
+    public boolean isInColonyZone(Entity entity, double extra) {
+        BlockPos nest = this.colonyPos;
+        if (nest == null) {
+            return true;
+        }
+        AntColonyBlockEntity colony = this.getColony();
+        double radius = (colony != null ? colony.getColonyRadius() : AntColonyBlockEntity.RADIUS_MIN) + extra;
+        return entity.squaredDistanceTo(Vec3d.ofCenter(nest)) <= radius * radius;
+    }
+
+    @Override
+    public boolean shouldAngerAt(LivingEntity entity) {
+        return super.shouldAngerAt(entity) && this.isInColonyZone(entity, 0.0);
+    }
+
     public ItemStack getCarried() { return this.dataTracker.get(CARRIED); }
 
     public void setCarried(ItemStack stack) { this.dataTracker.set(CARRIED, stack); }

@@ -150,6 +150,8 @@ public class ModItemGroups {
                         entries.add(ModBlocks.PINK_GARNET_LAMP);
 
                         //GOLD NATURE
+                        entries.add(ModBlocks.DIRT_PILE);
+
                         entries.add(ModBlocks.GOLDEN_DIRT);
                         entries.add(ModBlocks.GOLDEN_SAND);
                         entries.add(ModBlocks.GOLDEN_SAPLING);

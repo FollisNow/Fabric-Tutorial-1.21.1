@@ -4,12 +4,14 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MushroomPlantBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -21,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -33,11 +36,16 @@ public final class AntHarvestRules {
         boolean test(World world, BlockPos pos, BlockState state);
     }
 
-    /** One possible result of a harvest: chance is rolled per attempt, then the count between min and max. */
+    /**
+     * One possible result of a harvest: chance is rolled per attempt, then the count between min and max.
+     * proto is a ready-made stack used only to ask "how much room is there" without allocating.
+     */
     public record Drop(Item item, int min, int max, float chance, ItemStack proto) {
-        public Drop(Item item, int min, int max, float chance) { this(item, min, max, chance, new ItemStack(item)); }
+        public Drop(Item item, int min, int max, float chance) {
+            this(item, min, max, chance, new ItemStack(item));
+        }
     }
-// anyRoom / roll: roomFor.applyAsInt(drop.proto())
+
     /**
      * What a block can give, in the order it is tried: the first drop that comes up AND has room in the colony
      * wins. If none does, the harvest produces nothing.
@@ -66,6 +74,11 @@ public final class AntHarvestRules {
     private static final Condition ALWAYS = (world, pos, state) -> true;
     /** Removes the block without drops: the Output replaces them. Plays the break sound and particles itself. */
     private static final Effect BREAK = (world, pos, state, actor) -> world.breakBlock(pos, false, actor);
+    /** Turns the block into plain dirt, with the break particles and sound of the old block. */
+    private static final Effect TO_DIRT = (world, pos, state, actor) -> {
+        world.setBlockState(pos, Blocks.DIRT.getDefaultState(), Block.NOTIFY_ALL);
+        world.syncWorldEvent(2001, pos, Block.getRawIdFromState(state));
+    };
     private static final int DEPLETE = 20 * 60 * 5; // simulated harvests regrow in 5 minutes
 
     private static final Map<BlockState, Optional<Rule>> MATCH_CACHE = new ConcurrentHashMap<>();
@@ -95,37 +108,88 @@ public final class AntHarvestRules {
     private static final int MUSHROOM_HEIGHT = 1;
     private static final int MUSHROOMS_TO_KEEP = 2;
 
+    // ---- drops
     private static final List<Drop> LEAF_DROPS = List.of(
             new Drop(Items.APPLE, 1, 1, 0.05F), // tried first: 5%, and apples are food
             new Drop(Items.STICK, 1, 2, 1.0F)); // otherwise twigs, if the stick stack has room
     private static final List<Drop> RED_MUSHROOM_DROPS = List.of(new Drop(Items.RED_MUSHROOM, 1, 2, 1.0F));
     private static final List<Drop> BROWN_MUSHROOM_DROPS = List.of(new Drop(Items.BROWN_MUSHROOM, 1, 2, 1.0F));
+    /** Grass, ferns, moss carpet: mostly wheat seeds. */
+    private static final List<Drop> GRASS_SEEDS = List.of(
+            new Drop(Items.BEETROOT_SEEDS, 1, 1, 0.15F),
+            new Drop(Items.WHEAT_SEEDS, 1, 2, 1.0F));
+    /** Soil: a wider mix, the rare ones tried first. */
+    private static final List<Drop> SOIL_SEEDS = List.of(
+            new Drop(Items.PUMPKIN_SEEDS, 1, 1, 0.08F),
+            new Drop(Items.MELON_SEEDS, 1, 1, 0.08F),
+            new Drop(Items.BEETROOT_SEEDS, 1, 1, 0.20F),
+            new Drop(Items.WHEAT_SEEDS, 1, 2, 1.0F));
+
     private static final Map<Block, List<Drop>> MUSHROOM_DROPS = new ConcurrentHashMap<>();
+    private static final Map<Block, List<Drop>> SELF_DROPS = new ConcurrentHashMap<>();
+
+    /** The block's own item, one of it: flowers, pink petals, dripleaves. Cached per block type. */
+    private static List<Drop> selfDrop(BlockState state) {
+        return SELF_DROPS.computeIfAbsent(state.getBlock(), b -> List.of(new Drop(b.asItem(), 1, 1, 1.0F)));
+    }
+
+    // ---- block groups
+    /** Ground cover that gives seeds. Add more blocks here. */
+    private static final Set<Block> GROUND_COVER = Set.of(
+            Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.MOSS_CARPET);
+    /** Plants that give themselves. Flowers come from the tags (see isFlower). */
+    private static final Set<Block> SELF_PLANTS = Set.of(
+            Blocks.PINK_PETALS, Blocks.SMALL_DRIPLEAF, Blocks.BIG_DRIPLEAF);
+    /** Soil that turns into dirt. */
+    private static final Set<Block> SOIL = Set.of(
+            Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.MYCELIUM, Blocks.DIRT_PATH, Blocks.MOSS_BLOCK);
+
+    /** Two-block plants are matched by their lower half only: one target, not two. */
+    private static boolean isLowerHalfOrSingle(BlockState state) {
+        return !state.contains(Properties.DOUBLE_BLOCK_HALF)
+                || state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER;
+    }
+
+    private static boolean isFlower(BlockState state) {
+        return state.isIn(BlockTags.SMALL_FLOWERS) || state.isIn(BlockTags.TALL_FLOWERS);
+    }
 
     private static final List<Rule> RULES = List.of(
             // leaves: apples (rare) or twigs
             new Rule(state -> state.isIn(BlockTags.LEAVES), ALWAYS, state -> LEAF_DROPS, null, DEPLETE),
-
-
 
             // huge mushroom caps: same logic as leaves
             new Rule(state -> state.isOf(Blocks.BROWN_MUSHROOM_BLOCK) || state.isOf(Blocks.RED_MUSHROOM_BLOCK), ALWAYS,
                     state -> state.isOf(Blocks.RED_MUSHROOM_BLOCK) ? RED_MUSHROOM_DROPS : BROWN_MUSHROOM_DROPS,
                     null, DEPLETE),
 
-            // melon and pumpkin: taken for real, but only where the stem will grow the next one
-            new Rule(state -> state.isOf(Blocks.MELON), hasAttachedStem(Blocks.ATTACHED_MELON_STEM),
+            // melon and pumpkin: wild or planted. A stem next to it just grows the next one.
+            new Rule(state -> state.isOf(Blocks.MELON), ALWAYS,
                     always(Items.MELON_SLICE, 3, 4), BREAK, 0),
-            new Rule(state -> state.isOf(Blocks.PUMPKIN), hasAttachedStem(Blocks.ATTACHED_PUMPKIN_STEM),
+            new Rule(state -> state.isOf(Blocks.PUMPKIN), ALWAYS,
                     always(Items.PUMPKIN, 1, 1), BREAK, 0),
 
             // small mushrooms (vanilla, and any MushroomPlantBlock of yours): only while enough are left to regrow
             new Rule(state -> state.getBlock() instanceof MushroomPlantBlock, AntHarvestRules::enoughMushroomsLeft,
-                    state -> MUSHROOM_DROPS.computeIfAbsent(state.getBlock(), b -> List.of(new Drop(b.asItem(), 1, 1, 1.0F))), BREAK, 0),
+                    state -> MUSHROOM_DROPS.computeIfAbsent(state.getBlock(),
+                            b -> List.of(new Drop(b.asItem(), 1, 1, 1.0F))),
+                    BREAK, 0),
 
             // sugar cane: the top segment only, the rest keeps growing
             new Rule(state -> state.isOf(Blocks.SUGAR_CANE), AntHarvestRules::isTopOfCane,
-                    always(Items.SUGAR_CANE, 1, 1), BREAK, 0)
+                    always(Items.SUGAR_CANE, 1, 1), BREAK, 0),
+
+            // grass, ferns, moss carpet: the plant is destroyed, seeds come out
+            new Rule(state -> GROUND_COVER.contains(state.getBlock()) && isLowerHalfOrSingle(state), ALWAYS,
+                    state -> GRASS_SEEDS, BREAK, 0),
+
+            // flowers, pink petals, dripleaves: the plant is destroyed, the plant itself comes out
+            new Rule(state -> (isFlower(state) || SELF_PLANTS.contains(state.getBlock())) && isLowerHalfOrSingle(state),
+                    ALWAYS, AntHarvestRules::selfDrop, BREAK, 0),
+
+            // soil: seeds come out and the block becomes dirt (vanilla grass spreads back onto it)
+            new Rule(state -> SOIL.contains(state.getBlock()), ALWAYS,
+                    state -> SOIL_SEEDS, TO_DIRT, 0)
     );
 
     private AntHarvestRules() {}
@@ -144,9 +208,25 @@ public final class AntHarvestRules {
         return rule;
     }
 
-    /** Could any of the rule's drops be stored right now? If not, the harvest would be pointless. */
+    /**
+     * Would this harvest give something right now? If the rule has a guaranteed drop, THAT one must have room:
+     * otherwise a chance-only roll could come up empty after the ant already walked there and worked the block.
+     */
     public static boolean anyRoom(Rule rule, BlockState state, ToIntFunction<ItemStack> roomFor) {
-        for (Drop drop : rule.output().drops(state)) {
+        List<Drop> drops = rule.output().drops(state);
+        boolean hasGuaranteed = false;
+        for (Drop drop : drops) {
+            if (drop.chance() >= 1.0F) {
+                hasGuaranteed = true;
+                if (roomFor.applyAsInt(drop.proto()) > 0) {
+                    return true;
+                }
+            }
+        }
+        if (hasGuaranteed) {
+            return false;
+        }
+        for (Drop drop : drops) {
             if (roomFor.applyAsInt(drop.proto()) > 0) {
                 return true;
             }
@@ -174,18 +254,6 @@ public final class AntHarvestRules {
     private static Output always(Item item, int min, int max) {
         List<Drop> drops = List.of(new Drop(item, min, max, 1.0F));
         return state -> drops;
-    }
-
-    private static Condition hasAttachedStem(Block stem) {
-        return (world, pos, state) -> {
-            for (Direction dir : Direction.Type.HORIZONTAL) {
-                BlockPos n = pos.offset(dir);
-                if (world.isChunkLoaded(n) && world.getBlockState(n).isOf(stem)) {
-                    return true;
-                }
-            }
-            return false;
-        };
     }
 
     private static boolean enoughMushroomsLeft(World world, BlockPos pos, BlockState state) {

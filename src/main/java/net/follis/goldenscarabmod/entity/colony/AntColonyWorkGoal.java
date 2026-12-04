@@ -347,6 +347,7 @@ public class AntColonyWorkGoal extends Goal {
             ItemStack yield = AntHarvestRules.roll(rule, state, this.ant.getRandom(), this.colony::roomFor);
             if (rule.effect() != null) {
                 if (yield == null) { // the storage filled up meanwhile: do not destroy a block for nothing
+                    this.cooldownOnStop = 200;
                     this.completeTask();
                     return;
                 }

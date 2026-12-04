@@ -189,6 +189,8 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.GOLDEN_FENCE);
         addDrop(ModBlocks.GOLDEN_FENCE_GATE);
 
+        addDrop(ModBlocks.DIRT_PILE);
+
         this.addDrop(
                 ModBlocks.GOLD_PILE,
                 block -> LootTable.builder()
