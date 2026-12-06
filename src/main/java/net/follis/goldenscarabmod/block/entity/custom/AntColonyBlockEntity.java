@@ -2,10 +2,12 @@ package net.follis.goldenscarabmod.block.entity.custom;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.block.custom.AntColonyBlock;
 import net.follis.goldenscarabmod.block.custom.AntColonyType;
 import net.follis.goldenscarabmod.block.entity.ModBlockEntities;
 import net.follis.goldenscarabmod.entity.ModEntities;
+import net.follis.goldenscarabmod.entity.colony.AntBuildPlanner;
 import net.follis.goldenscarabmod.entity.colony.AntHarvestRules;
 import net.follis.goldenscarabmod.entity.colony.AntRecipes;
 import net.follis.goldenscarabmod.entity.colony.AntRecipes.AntRecipe;
@@ -20,11 +22,15 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.inventory.Inventories;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.collection.DefaultedList;
@@ -32,6 +38,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
@@ -65,8 +72,8 @@ public class AntColonyBlockEntity extends BlockEntity {
     private static final int BROOD_FOOD_COST = 4;    // food items eaten per new ant
     private static final int BABY_AGE_TICKS = 3000;  // 2.5 min as a baby
 
-    private static final int MAX_TIER = 3;
-    /** Intelligence needed per tier. Intelligence = base value of the colony + 1 per ant alive in it. */
+    private static final int MAX_TIER = 5;                  // was 3
+    // BUILD_TIER stays 1    /** Intelligence needed per tier. Intelligence = base value of the colony + 1 per ant alive in it. */
     private static final int INTELLIGENCE_PER_TIER = 25;
 
     // ---- colony radius: grows linearly with the ant count, from RADIUS_MIN at RADIUS_MIN_ANTS to RADIUS_MAX at
@@ -77,29 +84,48 @@ public class AntColonyBlockEntity extends BlockEntity {
     private static final int RADIUS_MAX_ANTS = 80;
 
     // ---- task board
-    private static final int HARVEST_TIER = 1;
+    private static final int HARVEST_TIER = 0;              // was 1
+    private static final int BUILD_TIER = 1;
     private static final int FORAGE_RADIUS = 20;
     private static final int HARVEST_RADIUS = 64;
     private static final int HARVEST_HEIGHT = 32;
     private static final int SWEEP_INTERVAL = 2;          // ticks between sweep steps
-    private static final int MAX_HARVEST_SPOTS = 128;
-    /** No single kind of harvest (a rule) may take more than this many of the spots: the nearest ones win. */
-    private static final int MAX_SPOTS_PER_RULE = 16;
+    private static final int MAX_HARVEST_SPOTS = 256;
+
+    // ---- promotion (ranks)
+    private static final int PROMOTE_TIER = 2;
+    /** Food items eaten per rank gained: promoting to rank 1 costs 6, to rank 2 costs 12... */
+    private static final int PROMOTE_FOOD_PER_RANK = 6;
+    /** Food always left alone for the brood. */
+    private static final int PROMOTE_FOOD_RESERVE = 8;
+
+    /**
+     * Spots kept per kind of harvest (a rule), counted separately INSIDE and OUTSIDE the colony's area: the nearest
+     * ones win in each group. The outside group exists so the colony knows whether "more of this exists elsewhere"
+     * (see mayClear).
+     */
+    private static final int MAX_SPOTS_INSIDE = 24;
+    private static final int MAX_SPOTS_OUTSIDE = 6;
     private static final int MAX_SECTION_VISITS = 32;     // sections looked at per step; most cost a palette check at most
     private static final int SECTION_RESCAN_TICKS = 600;  // a section that was really scanned is left alone for 30 s
     private static final int ITEM_SCAN_INTERVAL = 40;
+    private static final int BUILD_SCAN_INTERVAL = 100;   // the planner's site list is reused for 5 s
     private static final int CLAIM_TICKS = 600;          // a claim whose ant died frees itself
     private static final int CRAFT_CLAIM_TICKS = 600;
     private static final int MAX_WORKERS = 16;
+    /** Large colonies: this share of all ants may work at once (the early-game formula still applies below that). */
+    private static final double WORKER_SHARE = 0.10;
     private static final int BOOST_TICKS = 20 * 90;      // sugar: Speed II for 90 s
     /** After an ask that found nothing, every other ask is answered "nothing" for this long without scanning. */
     private static final int NO_TASK_BACKOFF = 10;
+    /** Food items always kept out of compost crafts, so the brood is never starved by construction. */
+    private static final int COMPOST_FOOD_RESERVE = 8;
 
     /**
      * Nest priority: spots are grouped in rings this many blocks wide around the nest, and a ring is only worked
      * once every nearer ring has nothing left to give. Inside a ring the ant takes what is closest to it.
      */
-    private static final int PRIORITY_RING = 8;
+    private static final int PRIORITY_RING = 4;
     private static final double RING_WEIGHT = 1.0E6; // bigger than any in-ring score
 
     private static final int REGION_BLOCK_TICKS = 20 * 60 * 5;   // a given-up region is skipped for 5 minutes
@@ -138,13 +164,23 @@ public class AntColonyBlockEntity extends BlockEntity {
 
     private final Map<UUID, Claim> itemClaims = new HashMap<>();
     private final Map<Long, Claim> blockClaims = new HashMap<>();
+    /** Build sites, kept apart from blockClaims so a builder does not make a harvest region look busy. */
+    private final Map<Long, Claim> buildClaims = new HashMap<>();
     private final List<AntTask.Craft> activeCrafts = new ArrayList<>();
     private List<ItemEntity> itemCache = List.of();
     private long itemCacheTime = -ITEM_SCAN_INTERVAL;
+    private List<BlockPos> buildSites = new ArrayList<>();
+    private long buildSitesTime = -BUILD_SCAN_INTERVAL;
     /** A set, not a list: contains() and remove() run in the scan loop. Insertion order is kept. */
     private final Set<BlockPos> harvestSpots = new LinkedHashSet<>();
-    /** How many of the spots belong to each rule (see MAX_SPOTS_PER_RULE). */
-    private final Map<AntHarvestRules.Rule, Integer> spotsPerRule = new IdentityHashMap<>();
+    /** How many of the spots of each rule are inside / outside the colony's area (see MAX_SPOTS_INSIDE). */
+    private final Map<AntHarvestRules.Rule, Integer> spotsInside = new IdentityHashMap<>();
+    private final Map<AntHarvestRules.Rule, Integer> spotsOutside = new IdentityHashMap<>();
+    /** Per rule, per sweep section: how many blocks of that rule lie outside the colony's area (from the last scan). */
+    private final Map<AntHarvestRules.Rule, int[]> outsideCounts = new IdentityHashMap<>();
+    private final Map<AntHarvestRules.Rule, Integer> outsideTotals = new IdentityHashMap<>();
+    private int debugCleared;
+    private int debugSimulated;
     /** Negative cache for assignTask. */
     private long noTaskUntil;
 
@@ -192,6 +228,67 @@ public class AntColonyBlockEntity extends BlockEntity {
         return RADIUS_MIN + MathHelper.clamp(t, 0.0, 1.0) * (RADIUS_MAX - RADIUS_MIN);
     }
 
+    /** Is this block inside the colony's area? */
+    public boolean isInZone(BlockPos p) {
+        double radius = this.getColonyRadius();
+        return p.getSquaredDistance(this.pos) <= radius * radius;
+    }
+
+    /**
+     * Should a SIMULATED harvest (leaves, giant mushroom caps: the block normally stays) really break the block?
+     * Yes when it is inside the colony's area (the ants are clearing their surroundings) AND another spot of the same
+     * rule remains outside it (so the resource is not wiped out). Otherwise it stays simulated.
+     */
+    /**
+     * Should a SIMULATED harvest (leaves, giant mushroom caps: the block normally stays) really break the block?
+     * Yes when it is inside the colony's area (the ants are clearing their surroundings) AND more than the reserve
+     * (2 trees' worth of leaves, 2 mushrooms' worth of cap) of that resource exists outside it. Otherwise it stays
+     * simulated.
+     */
+    public boolean mayClear(AntHarvestRules.Rule rule, BlockPos pos) {
+        if (!rule.clearable()) {
+            return false; // logs: always simulated
+        }
+        if (!(this.world instanceof ServerWorld serverWorld)
+                || !serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+                || !this.isInZone(pos)) {
+            return false;
+        }
+        return this.outsideTotal(rule) > AntHarvestRules.clearReserve(serverWorld.getBlockState(pos));
+    }
+
+    private int outsideTotal(AntHarvestRules.Rule rule) {
+        return this.outsideTotals.getOrDefault(rule, 0);
+    }
+
+    /** Remembers what the last scan of a section found outside the area (null = nothing), and keeps the totals current. */
+    private void storeOutsideCounts(int index, @Nullable Map<AntHarvestRules.Rule, Integer> counts) {
+        for (Map.Entry<AntHarvestRules.Rule, int[]> entry : this.outsideCounts.entrySet()) {
+            int[] perSection = entry.getValue();
+            if (perSection[index] != 0) {
+                this.outsideTotals.merge(entry.getKey(), -perSection[index], Integer::sum);
+                perSection[index] = 0;
+            }
+        }
+        if (counts == null) {
+            return;
+        }
+        for (Map.Entry<AntHarvestRules.Rule, Integer> entry : counts.entrySet()) {
+            int[] perSection = this.outsideCounts.computeIfAbsent(entry.getKey(), rule -> new int[this.sweep.size()]);
+            perSection[index] = entry.getValue();
+            this.outsideTotals.merge(entry.getKey(), entry.getValue(), Integer::sum);
+        }
+    }
+
+    /** For the debug line and the work goal: what became of the last simulated-type harvests. */
+    public void noteClearing(boolean cleared) {
+        if (cleared) {
+            this.debugCleared++;
+        } else {
+            this.debugSimulated++;
+        }
+    }
+
     public int getPopulation() { return this.population; }
 
     /** The floor: below this the nest respawns ants by itself. Never goes back down. */
@@ -200,18 +297,21 @@ public class AntColonyBlockEntity extends BlockEntity {
     /** Reaching this many ants promotes the colony: it becomes the new floor. */
     public int getNextThreshold() { return Math.min(MAX_THRESHOLD, this.threshold * 2); }
 
-    /** Ants working at once: the colony grows into it. */
+    /** Ants working at once: the colony grows into it, and a big colony keeps a tenth of its ants at work. */
     public int getMaxWorkers() {
-        return Math.min(MAX_WORKERS, 1 + this.population / 4);
+        int growing = Math.min(MAX_WORKERS, 1 + this.population / 4);
+        return Math.max(growing, (int) Math.ceil(this.population * WORKER_SHARE));
     }
 
     public DefaultedList<ItemStack> getStorage() { return this.storage; }
 
     private record SectionRef(int cx, int sy, int cz) {}
+    private record Candidate(BlockPos pos, AntHarvestRules.Rule rule, double distSq) {}
 
     private List<SectionRef> sweep = List.of(); // every section of the harvest volume, nearest first
     private long[] sweepScanned = new long[0];  // game time of each section's last real scan
     private int sweepIndex;
+    private final Map<SectionRef, Integer> sweepIndexByRef = new HashMap<>();
 
     private int findSlot(ItemStack stack) {
         for (int i = 0; i < this.storage.size(); i++) {
@@ -292,7 +392,10 @@ public class AntColonyBlockEntity extends BlockEntity {
     public boolean wants(ItemStack stack) {
         return !stack.isEmpty() && stack.isIn(ModTags.Items.ANT_FORAGEABLE);
     }
-
+    /** A rule the colony may use at its current tier. */
+    private boolean allows(AntHarvestRules.Rule rule) {
+        return rule.minTier() <= this.getTier();
+    }
     /**
      * How an ant finds its colony. Never call world.getBlockEntity on an unloaded chunk: it force-loads it, and a
      * far-away ant would keep the nest's chunk loaded. null = colony gone or not loaded: the ant acts wild.
@@ -312,23 +415,49 @@ public class AntColonyBlockEntity extends BlockEntity {
                 .append(Text.literal(
                         "\nIntelligence " + this.getIntelligence() + " = base " + this.getBaseIntelligence()
                                 + " + " + this.population + " ants (tier " + this.getTier() + ")"
-                                + "\nAnts " + this.population + " | radius " + String.format("%.1f", this.getColonyRadius())
+                                + "\nAnts " + this.population + " | radius " + String.format("%.1f", this.getColonyRadius())+ " | rank cap " + Math.min(AntEntity.MAX_RANK, this.getTier())
                                 + " | floor " + this.threshold
                                 + " | next " + this.getNextThreshold()
                                 + "\nWorkers " + this.activeWorkers() + "/" + this.getMaxWorkers()
                                 + " | harvest spots " + this.harvestSpots.size()
+                                + " | build sites " + this.buildSites.size()
                                 + "\nStorage " + stacks + "/" + STORAGE_SIZE + " stacks"
                                 + "\nFood " + this.countFood() + " items = " + this.countFood() / BROOD_FOOD_COST + " ants"
+                                + "\nBuild: piles " + this.count(s -> s.isOf(ModBlocks.DIRT_PILE.asItem()))
+                                + " | sticks " + this.count(s -> s.isOf(Items.STICK))
+                                + " | compost " + String.format("%.1f/%.0f", this.compostLevelsAvailable(), AntRecipes.COMPOST_LEVELS)
+                                + " | builders " + owned(this.buildClaims)
+                                + " | sites " + this.buildSites.size()
+                                + "\nClearing: real " + this.debugCleared + " | simulated " + this.debugSimulated
+                                + " | outside blocks " + this.outsideTotals.values().stream().max(Integer::compare).orElse(0)
                                 + "\nHarvested " + this.debugDone + " | failed " + this.debugFailed
                                 + "\nAsks " + this.debugAsks + " | tasks " + this.debugAssigned
+
                 ).formatted(Formatting.GRAY));
     }
-
+    /** Composter levels the storage could pay right now (same rules as planCompost). */
+    private double compostLevelsAvailable() {
+        int foodBudget = Math.max(0, this.countFood() - COMPOST_FOOD_RESERVE);
+        double total = 0.0;
+        for (ItemStack stack : this.storage) {
+            float chance = AntRecipes.compostChance(stack);
+            if (stack.isEmpty() || chance <= 0.0F || AntRecipes.isRecipeInput(stack.getItem())) {
+                continue;
+            }
+            int usable = stack.getCount();
+            if (stack.isIn(ModTags.Items.ANT_FOOD)) {
+                usable = Math.min(usable, foodBudget);
+                foodBudget -= usable;
+            }
+            total += usable * chance;
+        }
+        return total;
+    }
     // =====================================================================
     // Task board
     // =====================================================================
 
-    /** The colony's task board: an item first, then something to craft, then (from tier 1) a block. */
+    /** The colony's task board: an item first, then something to craft, then (from tier 1) a build or a block. */
     @Nullable
     public AntTask assignTask(AntEntity ant) {
         if (!(this.world instanceof ServerWorld serverWorld)) {
@@ -341,6 +470,7 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
         this.itemClaims.values().removeIf(claim -> claim.until() <= now);
         this.blockClaims.values().removeIf(claim -> claim.until() <= now);
+        this.buildClaims.values().removeIf(claim -> claim.until() <= now);
         this.activeCrafts.removeIf(craft -> craft.expiresAt() <= now); // its ant died or left: nothing was reserved
         if (this.activeWorkers() >= this.getMaxWorkers()) {
             return null;
@@ -358,6 +488,13 @@ public class AntColonyBlockEntity extends BlockEntity {
             this.debugAssigned++;
             return craft;
         }
+        boolean buildersFull = owned(this.buildClaims) >= Math.max(1, this.getMaxWorkers() / 2);
+        if (this.getTier() >= BUILD_TIER && !buildersFull) {
+            AntTask.Build build = this.tryBuild(serverWorld, ant, now);
+            if (build != null) {
+                return build;
+            }
+        }
         if (this.getTier() >= HARVEST_TIER) {
             AntTask.Harvest harvest = this.findHarvest(serverWorld, ant);
             if (harvest != null) {
@@ -366,10 +503,24 @@ public class AntColonyBlockEntity extends BlockEntity {
                 return harvest;
             }
         }
+        if (this.getTier() >= BUILD_TIER && buildersFull) { // nothing to harvest: builders may use the rest
+            AntTask.Build build = this.tryBuild(serverWorld, ant, now);
+            if (build != null) {
+                return build;
+            }
+        }
         this.noTaskUntil = now + NO_TASK_BACKOFF;
         return null;
     }
-
+    @Nullable
+    private AntTask.Build tryBuild(ServerWorld world, AntEntity ant, long now) {
+        AntTask.Build build = this.findBuild(world, ant, now);
+        if (build != null) {
+            this.buildClaims.put(build.pos().asLong(), new Claim(ant.getUuid(), now + CLAIM_TICKS));
+            this.debugAssigned++;
+        }
+        return build;
+    }
     /** An ant is done with a task. cooldownTicks > 0 keeps the target off limits (failed, or a depleted block). */
     public void release(AntTask task, int cooldownTicks) {
 
@@ -378,6 +529,8 @@ public class AntColonyBlockEntity extends BlockEntity {
             setClaim(this.itemClaims, fetch.item().getUuid(), cooldownTicks, until);
         } else if (task instanceof AntTask.Harvest harvest) {
             setClaim(this.blockClaims, harvest.pos().asLong(), cooldownTicks, until);
+        } else if (task instanceof AntTask.Build build) {
+            setClaim(this.buildClaims, build.pos().asLong(), cooldownTicks, until);
         } else if (task instanceof AntTask.Craft craft) {
             this.activeCrafts.remove(craft);
         }
@@ -391,19 +544,19 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
     }
 
-    private int activeWorkers() {
-        int count = this.activeCrafts.size();
-        for (Claim claim : this.itemClaims.values()) {
-            if (claim.owner() != null) {
-                count++;
-            }
-        }
-        for (Claim claim : this.blockClaims.values()) {
+    /** Claims somebody is actually working on (the ones with an owner). */
+    private static int owned(Map<?, Claim> claims) {
+        int count = 0;
+        for (Claim claim : claims.values()) {
             if (claim.owner() != null) {
                 count++;
             }
         }
         return count;
+    }
+
+    private int activeWorkers() {
+        return this.activeCrafts.size() + owned(this.itemClaims) + owned(this.blockClaims) + owned(this.buildClaims);
     }
 
     /** One world scan every 2 s shared by every ant, instead of one per ant. */
@@ -430,6 +583,56 @@ public class AntColonyBlockEntity extends BlockEntity {
         return best;
     }
 
+    // ---- building
+
+    /**
+     * The next embankment cell to fill, nearest to the ant. Only while the storage holds more piles than there are
+     * builders already on their way (each of them takes one when it reaches the nest).
+     */
+    @Nullable
+    private AntTask.Build findBuild(ServerWorld world, AntEntity ant, long now) {
+        Item pile = ModBlocks.DIRT_PILE.asItem();
+        if (this.count(stack -> stack.isOf(pile)) <= owned(this.buildClaims)) {
+            return null;
+        }
+        if (now - this.buildSitesTime >= BUILD_SCAN_INTERVAL) {
+            this.buildSites = AntBuildPlanner.sites(world, this.pos, this.getTier());
+            this.buildSitesTime = now;
+        }
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos site : this.buildSites) {
+            if (this.buildClaims.containsKey(site.asLong())) {
+                continue;
+            }
+            double dist = site.getSquaredDistanceFromCenter(ant.getX(), ant.getY(), ant.getZ());
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = site;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        if (!AntBuildPlanner.isFree(world, best)) { // filled since the list was made
+            this.buildSites.remove(best);
+            return null;
+        }
+        return new AntTask.Build(best);
+    }
+
+    /** The ant is at the nest: hands it one dirt pile. Empty = the last one was taken meanwhile. */
+    public ItemStack takeBuildMaterial() {
+        Item pile = ModBlocks.DIRT_PILE.asItem();
+        if (this.count(stack -> stack.isOf(pile)) <= 0) {
+            return ItemStack.EMPTY;
+        }
+        this.consume(stack -> stack.isOf(pile), 1);
+        return new ItemStack(pile);
+    }
+
+    // ---- harvesting
+
     /**
      * Picks the next block to harvest. The nest decides first: the ring (PRIORITY_RING blocks wide) closest to the
      * nest that still has a free spot is always worked before any farther one. The ant only breaks ties inside a ring.
@@ -438,6 +641,11 @@ public class AntColonyBlockEntity extends BlockEntity {
      */
     @Nullable
     private AntTask.Harvest findHarvest(ServerWorld world, AntEntity ant) {
+        return this.findHarvest(world, ant, 0);
+    }
+
+    @Nullable
+    private AntTask.Harvest findHarvest(ServerWorld world, AntEntity ant, int attempt) {
         long now = world.getTime();
         BlockPos best = null;
         double bestScore = Double.MAX_VALUE;
@@ -464,8 +672,12 @@ public class AntColonyBlockEntity extends BlockEntity {
             }
             BlockState state = world.getBlockState(spot);
             AntHarvestRules.Rule rule = AntHarvestRules.match(state);
-            if (rule == null || !AntHarvestRules.anyRoom(rule, state, this::roomFor)) {
-                continue; // nothing this block gives would fit in the storage right now
+            if (rule == null || !this.allows(rule)) {
+                continue;
+            }
+            if (!AntHarvestRules.anyRoom(rule, state, this::roomFor)
+                    && !(rule.effect() == null && this.mayClear(rule, spot))) {
+                continue; // nothing it gives would fit, and the ants are not clearing this one anyway
             }
             // inside a ring: nearest to the ant; height is penalised (low branches are easier to reach than the canopy)
             double local = spot.getSquaredDistanceFromCenter(ant.getX(), ant.getY(), ant.getZ())
@@ -486,12 +698,14 @@ public class AntColonyBlockEntity extends BlockEntity {
             return null; // a nearer ring is only waiting for its first worker to prove the region: wait for it
         }
         AntHarvestRules.Rule rule = AntHarvestRules.find(world, best);
-        if (rule == null) {
+        if (rule == null) { // no longer valid (for example no longer an outer leaf): drop it and pick again
             this.harvestSpots.remove(best);
-            return null;
+            return attempt < 3 ? this.findHarvest(world, ant, attempt + 1) : null;
         }
         return new AntTask.Harvest(best, rule);
     }
+
+    // ---- crafting
 
     @Nullable
     private AntTask.Craft findCraft(AntEntity ant, long now) {
@@ -509,6 +723,9 @@ public class AntColonyBlockEntity extends BlockEntity {
                 return false;
             }
         }
+        if (recipe.compostCost() > 0 && this.planCompost(recipe.compostCost()) == null) {
+            return false;
+        }
         // nothing is reserved until the work is done, so two jobs may not run on the same materials at once
         for (AntTask.Craft active : this.activeCrafts) {
             if (active.recipe().sharesInputsWith(recipe)) {
@@ -519,8 +736,51 @@ public class AntColonyBlockEntity extends BlockEntity {
             return ant.getEquippedStack(recipe.wearSlot()).isEmpty();
         }
         ItemStack output = recipe.output();
-        return this.canStore(output)
+        return this.roomFor(output) >= output.getCount()
                 && (recipe.stockCap() == 0 || this.count(stack -> stack.isOf(output.getItem())) < recipe.stockCap());
+    }
+
+    /**
+     * Which stored items would pay a compost cost (in composter levels), as an amount per storage slot; null if the
+     * storage cannot pay it. Items that some recipe asks for by name are never used. Non-food goes first; food only
+     * above a reserve, so the brood is not starved. Inside each group the best compost goes first (fewest items).
+     */
+    @Nullable
+    private int[] planCompost(double needed) {
+        int[] plan = new int[this.storage.size()];
+        int foodBudget = Math.max(0, this.countFood() - COMPOST_FOOD_RESERVE);
+
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < this.storage.size(); i++) {
+            ItemStack stack = this.storage.get(i);
+            if (!stack.isEmpty() && AntRecipes.compostChance(stack) > 0.0F && !AntRecipes.isRecipeInput(stack.getItem())) {
+                order.add(i);
+            }
+        }
+        order.sort(Comparator
+                .comparingInt((Integer i) -> this.storage.get(i).isIn(ModTags.Items.ANT_FOOD) ? 1 : 0)
+                .thenComparingDouble(i -> -AntRecipes.compostChance(this.storage.get(i))));
+
+        double remaining = needed;
+        for (int i : order) {
+            if (remaining <= 1.0E-6) {
+                break;
+            }
+            ItemStack stack = this.storage.get(i);
+            double chance = AntRecipes.compostChance(stack);
+            boolean food = stack.isIn(ModTags.Items.ANT_FOOD);
+            int available = food ? Math.min(stack.getCount(), foodBudget) : stack.getCount();
+            if (available <= 0) {
+                continue;
+            }
+            int take = Math.min(available, (int) Math.ceil(remaining / chance));
+            plan[i] = take;
+            remaining -= take * chance;
+            if (food) {
+                foodBudget -= take;
+            }
+        }
+        return remaining <= 1.0E-6 ? plan : null;
     }
 
     /** The ant finished the work at the nest. Re-checks everything: the storage may have changed meanwhile. */
@@ -531,17 +791,32 @@ public class AntColonyBlockEntity extends BlockEntity {
                 return false;
             }
         }
+        int[] compost = null;
+        if (recipe.compostCost() > 0) {
+            compost = this.planCompost(recipe.compostCost());
+            if (compost == null) {
+                return false;
+            }
+        }
         ItemStack output = recipe.output().copy();
         if (recipe.wearSlot() != null) {
             if (!ant.getEquippedStack(recipe.wearSlot()).isEmpty()) {
                 return false;
             }
-        } else if (!this.canStore(output)) {
+        } else if (this.roomFor(output) < output.getCount()) {
             return false;
         }
 
         for (AntRecipe.Input input : recipe.inputs()) {
             this.consume(stack -> stack.isOf(input.item()), input.count());
+        }
+        if (compost != null) {
+            for (int i = 0; i < compost.length; i++) {
+                if (compost[i] > 0) {
+                    this.storage.get(i).decrement(compost[i]);
+                }
+            }
+            this.markDirty();
         }
         if (recipe.wearSlot() != null) {
             ant.equipStack(recipe.wearSlot(), output);
@@ -607,11 +882,13 @@ public class AntColonyBlockEntity extends BlockEntity {
         // 1) count our own
         int members = 0;
         int adults = 0;
+        List<AntEntity> adultMembers = new ArrayList<>();
         for (AntEntity ant : ants) {
             if (ant.belongsTo(this.colonyId, this.pos)) {
                 members++;
                 if (!ant.isBaby()) {
                     adults++;
+                    adultMembers.add(ant);
                 }
             }
         }
@@ -634,6 +911,7 @@ public class AntColonyBlockEntity extends BlockEntity {
                 members++;
                 if (!stray.isBaby()) {
                     adults++;
+                    adultMembers.add(stray);
                 }
             }
         }
@@ -665,19 +943,125 @@ public class AntColonyBlockEntity extends BlockEntity {
             this.setPopulation(this.population + 1);
             this.respawnCooldown = RESPAWN_INTERVAL;
         }
-    }
 
+        // 6) ranks: surplus food promotes the weakest adults
+        if (this.getTier() >= PROMOTE_TIER) {
+            this.promoteAnts(world, adultMembers);
+        }
+    }
+    /**
+     * Ranks advance together: the rank every adult is at (the lowest one) is raised by one, never beyond the tier
+     * (tier 2 = rank 2, +1 per tier, capped at AntEntity.MAX_RANK). Ants at the lowest rank are promoted nearest-first,
+     * a few per check, as long as the food above the brood reserve pays for it.
+     */
+    private void promoteAnts(ServerWorld world, List<AntEntity> adults) {
+        if (adults.isEmpty()) {
+            return;
+        }
+        int cap = Math.min(AntEntity.MAX_RANK, this.getTier());
+        int lowest = Integer.MAX_VALUE;
+        for (AntEntity ant : adults) {
+            lowest = Math.min(lowest, ant.getRank());
+        }
+        if (lowest >= cap) {
+            return; // everyone is as high as this tier allows
+        }
+        int target = lowest + 1;
+        int cost = PROMOTE_FOOD_PER_RANK * target;
+        int budget = this.countFood() - PROMOTE_FOOD_RESERVE - this.compostFoodHold();
+        if (budget < cost) {
+            return;
+        }
+        Vec3d centre = Vec3d.ofCenter(this.pos);
+        final int rank = lowest;
+        List<AntEntity> candidates = adults.stream()
+                .filter(ant -> ant.getRank() == rank)
+                .sorted(Comparator.comparingDouble(ant -> ant.squaredDistanceTo(centre)))
+                .toList();
+        int batch = Math.max(1, adults.size() / 10);
+        int done = 0;
+        for (AntEntity ant : candidates) {
+            if (done >= batch || budget < cost) {
+                break;
+            }
+            ant.setRank(target);
+            budget -= cost;
+            done++;
+            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, ant.getX(), ant.getBodyY(0.5), ant.getZ(),
+                    6, 0.2, 0.2, 0.2, 0.0);
+            world.playSound(null, ant.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.NEUTRAL, 0.3F, 1.6F);
+        }
+        if (done > 0) {
+            this.takeFood(done * cost);
+        }
+    }
     private void setPopulation(int value) {
         if (value != this.population) {
             this.population = value;
             this.markDirty(); // saved: intelligence (and with it the tier) depends on it
         }
     }
+    /**
+     * Food items the colony keeps for crafts that burn compost (the dirt pile) while they are wanted: the tier is
+     * reached and the output is below its stock cap. Promotion only spends what is left above this, so building
+     * materials come first.
+     */
+    private int compostFoodHold() {
+        int hold = 0;
+        for (AntRecipe recipe : AntRecipes.ALL) {
+            if (recipe.compostCost() <= 0 || recipe.wearSlot() != null || this.getTier() < recipe.minTier()) {
+                continue;
+            }
+            Item out = recipe.output().getItem();
+            if (recipe.stockCap() > 0 && this.count(stack -> stack.isOf(out)) >= recipe.stockCap()) {
+                continue; // enough of it in stock: its food is free to use
+            }
+            hold = Math.max(hold, this.foodNeededFor(recipe.compostCost()));
+        }
+        return hold;
+    }
 
-    /** 16 x 8 x 16: a whole cluster is one region. Takes a packed BlockPos (BlockPos.asLong). */
-    private static long regionKey(long packedPos) {
-        return BlockPos.asLong(BlockPos.unpackLongX(packedPos) >> 4, BlockPos.unpackLongY(packedPos) >> 3,
-                BlockPos.unpackLongZ(packedPos) >> 4);
+    /**
+     * How many compostable FOOD items the storage would have to give up to pay this cost, after the non-food
+     * compostables have paid what they can. If even all of it is not enough, every compostable food item is held.
+     * Food that cannot be composted (meat, honey...) is never held.
+     */
+    private int foodNeededFor(double levels) {
+        double remaining = levels;
+        List<ItemStack> food = new ArrayList<>();
+        for (ItemStack stack : this.storage) {
+            float chance = AntRecipes.compostChance(stack);
+            if (stack.isEmpty() || chance <= 0.0F || AntRecipes.isRecipeInput(stack.getItem())) {
+                continue;
+            }
+            if (stack.isIn(ModTags.Items.ANT_FOOD)) {
+                food.add(stack);
+            } else {
+                remaining -= stack.getCount() * (double) chance;
+            }
+        }
+        if (remaining <= 1.0E-6) {
+            return 0;
+        }
+        food.sort(Comparator.comparingDouble((ItemStack s) -> -AntRecipes.compostChance(s)));
+        int items = 0;
+        for (ItemStack stack : food) {
+            if (remaining <= 1.0E-6) {
+                break;
+            }
+            double chance = AntRecipes.compostChance(stack);
+            int take = Math.min(stack.getCount(), (int) Math.ceil(remaining / chance));
+            items += take;
+            remaining -= take * chance;
+        }
+        return items;
+    }
+    /** 16 x 8 x 16 boxes laid out from the nest (not the chunk grid). Takes a packed BlockPos (BlockPos.asLong). */
+    private long regionKey(long packedPos) {
+        return BlockPos.asLong(
+                (BlockPos.unpackLongX(packedPos) - this.pos.getX()) >> 4,
+                (BlockPos.unpackLongY(packedPos) - this.pos.getY()) >> 3,
+                (BlockPos.unpackLongZ(packedPos) - this.pos.getZ()) >> 4);
     }
 
     /** Every region that has an ant working in it right now. */
@@ -750,14 +1134,42 @@ public class AntColonyBlockEntity extends BlockEntity {
                 }
             }
         }
-        Vec3d nest = Vec3d.ofCenter(this.pos);
-        list.sort(Comparator.comparingDouble(ref ->
-                nest.squaredDistanceTo(ref.cx() * 16 + 8, ref.sy() * 16 + 8, ref.cz() * 16 + 8)));
+        list.sort(Comparator.comparingDouble(ref -> sectionDistSq(this.pos, ref)));
         this.sweep = list;
+        this.sweepIndexByRef.clear();
+        for (int i = 0; i < list.size(); i++) {
+            this.sweepIndexByRef.put(list.get(i), i);
+        }
         this.sweepScanned = new long[list.size()];
         Arrays.fill(this.sweepScanned, Long.MIN_VALUE / 2); // "never scanned", without overflowing in a subtraction
     }
+    /** Squared distance from the nest to the NEAREST point of a section (0 for the nest's own section). */
+    private static double sectionDistSq(BlockPos nest, SectionRef ref) {
+        double dx = axisGap(nest.getX(), ref.cx() << 4);
+        double dy = axisGap(nest.getY(), ref.sy() << 4);
+        double dz = axisGap(nest.getZ(), ref.cz() << 4);
+        return dx * dx + dy * dy + dz * dz;
+    }
 
+    /** Distance from v to the interval [min, min + 15]. */
+    private static double axisGap(int v, int min) {
+        if (v < min) return min - v;
+        if (v > min + 15) return v - (min + 15);
+        return 0.0;
+    }
+    /** A block here was really broken: the next layer behind it is open now, so the sweep looks at these sections again. */
+    public void blockChanged(BlockPos pos) {
+        if (this.sweepScanned.length == 0) {
+            return;
+        }
+        BlockPos[] around = {pos, pos.up(), pos.down(), pos.north(), pos.south(), pos.east(), pos.west()};
+        for (BlockPos p : around) {
+            Integer index = this.sweepIndexByRef.get(new SectionRef(p.getX() >> 4, p.getY() >> 4, p.getZ() >> 4));
+            if (index != null) {
+                this.sweepScanned[index] = Long.MIN_VALUE / 2;
+            }
+        }
+    }
     /**
      * One step of the sweep: walks the sections nearest-first and really scans at most one. When the spot list is
      * full it goes back to the nearest sections, so rich areas never get past the near field.
@@ -794,8 +1206,8 @@ public class AntColonyBlockEntity extends BlockEntity {
         }
         ChunkSection section = chunk.getSection(sectionIndex);
         // The palette lists the kinds of blocks in the section: no candidates means nothing to read at all.
-        // (As far as I know a palette can keep entries for blocks that are gone: a wasted scan, never a missed one.)
         if (section.isEmpty() || !section.hasAny(state -> AntHarvestRules.match(state) != null)) {
+            this.storeOutsideCounts(index, null); // NEW: nothing here (any more)
             return false;
         }
         this.sweepScanned[index] = now;
@@ -811,51 +1223,123 @@ public class AntColonyBlockEntity extends BlockEntity {
         int minZ = Math.max(0, this.pos.getZ() - HARVEST_RADIUS - baseZ);
         int maxZ = Math.min(15, this.pos.getZ() + HARVEST_RADIUS - baseZ);
 
-        Vec3d nest = Vec3d.ofCenter(this.pos);
+        double zone = this.getColonyRadius();
+        double zoneSq = zone * zone;
+        Map<AntHarvestRules.Rule, ArrayDeque<BlockPos>> heldInside = new IdentityHashMap<>();
+        Map<AntHarvestRules.Rule, ArrayDeque<BlockPos>> heldOutside = new IdentityHashMap<>();
+        this.collectHeld(world, zoneSq, heldInside, heldOutside);
+        Map<AntHarvestRules.Rule, Integer> outsideHere = new IdentityHashMap<>(); // NEW
+
+        // 1) cheap pass: every matching block that could still make it into its group (a rule lookup and a distance)
+        List<Candidate> found = new ArrayList<>();
         BlockPos.Mutable cursor = new BlockPos.Mutable();
         for (int y = minY; y <= maxY; y++) {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int x = minX; x <= maxX; x++) {
                     AntHarvestRules.Rule rule = AntHarvestRules.match(section.getBlockState(x, y, z));
-                    if (rule == null || this.spotsPerRule.getOrDefault(rule, 0) >= MAX_SPOTS_PER_RULE) {
+                    if (rule == null || !this.allows(rule)) {
                         continue; // the common case: one cached lookup
                     }
                     cursor.set(baseX + x, baseY + y, baseZ + z);
-                    if (this.blockClaims.containsKey(cursor.asLong())
-                            || this.isRegionBlocked(cursor, now)
-                            || AntHarvestRules.find(world, cursor) == null
-                            || AntHarvestRules.approachCell(world, cursor, nest) == null) {
-                        continue;
+                    double d = cursor.getSquaredDistance(this.pos);
+                    boolean inside = d <= zoneSq;
+                    if (!inside) {
+                        outsideHere.merge(rule, 1, Integer::sum); // NEW: every block counts, quotas or not
                     }
-                    // add() on a set ignores duplicates, so no contains() needed
-                    if (this.harvestSpots.add(cursor.toImmutable())) {
-                        this.spotsPerRule.merge(rule, 1, Integer::sum);
-                        if (this.harvestSpots.size() >= MAX_HARVEST_SPOTS) {
-                            return true;
-                        }
+                    if (this.canImprove(inside ? heldInside : heldOutside, rule,
+                            inside ? MAX_SPOTS_INSIDE : MAX_SPOTS_OUTSIDE, d)) {
+                        found.add(new Candidate(cursor.toImmutable(), rule, d));
                     }
                 }
             }
         }
+        this.storeOutsideCounts(index, outsideHere); // NEW
+        if (found.isEmpty()) {
+            return true;
+        }
+        found.sort(Comparator.comparingDouble(Candidate::distSq));
+
+        // 2) nearest first, with the expensive checks. A full group makes room by dropping its farthest spot.
+        Vec3d nest = Vec3d.ofCenter(this.pos);
+        for (Candidate c : found) {
+            boolean inside = c.distSq() <= zoneSq;
+            int max = inside ? MAX_SPOTS_INSIDE : MAX_SPOTS_OUTSIDE;
+            Map<AntHarvestRules.Rule, Integer> counts = inside ? this.spotsInside : this.spotsOutside;
+            ArrayDeque<BlockPos> held = (inside ? heldInside : heldOutside)
+                    .computeIfAbsent(c.rule(), r -> new ArrayDeque<>());
+            boolean evict = held.size() >= max;
+            if (!this.canImprove(inside ? heldInside : heldOutside, c.rule(), max, c.distSq())) {
+                continue; // everything held in this group is at least as near
+            }
+            if (!evict && this.harvestSpots.size() >= MAX_HARVEST_SPOTS) {
+                continue;
+            }
+            BlockPos spot = c.pos();
+            if (this.blockClaims.containsKey(spot.asLong())
+                    || this.isRegionBlocked(spot, now)
+                    || AntHarvestRules.find(world, spot) == null
+                    || AntHarvestRules.approachCell(world, spot, nest) == null) {
+                continue;
+            }
+            if (!this.harvestSpots.add(spot)) {
+                continue; // already a spot
+            }
+            if (evict) {
+                this.harvestSpots.remove(held.pollFirst());
+            } else {
+                counts.merge(c.rule(), 1, Integer::sum);
+            }
+            held.addLast(spot);
+        }
         return true;
+    }
+
+    /** Spots held now, split by rule and by inside/outside the colony's area, each list farthest first. */
+    private void collectHeld(ServerWorld world, double zoneSq,
+                             Map<AntHarvestRules.Rule, ArrayDeque<BlockPos>> inside,
+                             Map<AntHarvestRules.Rule, ArrayDeque<BlockPos>> outside) {
+        List<BlockPos> spots = new ArrayList<>(this.harvestSpots);
+        spots.sort(Comparator.comparingDouble((BlockPos p) -> -p.getSquaredDistance(this.pos)));
+        for (BlockPos p : spots) {
+            if (!world.isChunkLoaded(p)) {
+                continue;
+            }
+            AntHarvestRules.Rule rule = AntHarvestRules.match(world.getBlockState(p));
+            if (rule == null) {
+                continue;
+            }
+            (p.getSquaredDistance(this.pos) <= zoneSq ? inside : outside)
+                    .computeIfAbsent(rule, r -> new ArrayDeque<>()).addLast(p);
+        }
+    }
+
+    /** Would a block at this distance get into its group: the group is not full, or it is nearer than its farthest spot. */
+    private boolean canImprove(Map<AntHarvestRules.Rule, ArrayDeque<BlockPos>> held, AntHarvestRules.Rule rule,
+                               int max, double distSq) {
+        ArrayDeque<BlockPos> q = held.get(rule);
+        return q == null || q.size() < max || q.peekFirst().getSquaredDistance(this.pos) > distSq;
     }
 
     /**
      * Drops spots that vanished (decay, broken), unloaded, or got claimed or depleted, and recounts the spots per
-     * rule. Cheap: at most MAX_HARVEST_SPOTS lookups, once a second.
+     * rule inside / outside the colony's area (the area grows with the population, so the groups are rebuilt).
+     * Cheap: at most MAX_HARVEST_SPOTS lookups, once a second.
      */
     private void validateSpots(ServerWorld world) {
         long now = world.getTime();
-        this.spotsPerRule.clear();
+        double zone = this.getColonyRadius();
+        double zoneSq = zone * zone;
+        this.spotsInside.clear();
+        this.spotsOutside.clear();
         Iterator<BlockPos> it = this.harvestSpots.iterator();
         while (it.hasNext()) {
             BlockPos p = it.next();
             AntHarvestRules.Rule rule = world.isChunkLoaded(p) ? AntHarvestRules.match(world.getBlockState(p)) : null;
-            if (rule == null || this.blockClaims.containsKey(p.asLong()) || this.isRegionBlocked(p, now)) {
+            if (rule == null || !this.allows(rule) || this.blockClaims.containsKey(p.asLong()) || this.isRegionBlocked(p, now)) {
                 it.remove();
                 continue;
             }
-            this.spotsPerRule.merge(rule, 1, Integer::sum);
+            (p.getSquaredDistance(this.pos) <= zoneSq ? this.spotsInside : this.spotsOutside).merge(rule, 1, Integer::sum);
         }
     }
 

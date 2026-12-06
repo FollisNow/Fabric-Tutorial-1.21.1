@@ -159,11 +159,17 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                         Items.COD, Items.SALMON, Items.ROTTEN_FLESH)
                 .add(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);
 
+        getOrCreateTagBuilder(ItemTags.SAPLINGS);
+        getOrCreateTagBuilder(ItemTags.LEAVES);
+
         getOrCreateTagBuilder(ModTags.Items.ANT_FORAGEABLE)
                 .addTag(ModTags.Items.ANT_FOOD)
                 .add(Items.STICK, Items.LEATHER, Items.FEATHER)
                 // crafting inputs and the boost fuel (kept out of ANT_FOOD so brood does not eat them)
-                .add(Items.SUGAR_CANE, Items.SUGAR, Items.STRING);
+                .add(Items.SUGAR_CANE, Items.SUGAR, Items.STRING)
+                .addTag(ItemTags.SAPLINGS)
+                .addTag(ItemTags.LEAVES)
+                .add(ModBlocks.DIRT_PILE.asItem());
 
     }
 }

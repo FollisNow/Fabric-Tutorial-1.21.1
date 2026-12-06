@@ -1,14 +1,16 @@
-// 1.21.1	2026-12-04T02:00:52.319407	Golden Scarab Mod/Tags for minecraft:item
+// 1.21.1	2026-12-06T20:47:37.4497161	Golden Scarab Mod/Tags for minecraft:item
 6a5c9304ab089d53eaefeeb10e9219373f625870 data\minecraft\tags\item\trim_templates.json
 dd7f01ca5e0465e653295de80eaba716a99e4e4d data\goldenscarabmod\tags\item\gold_blocks.json
 4a86b6a6b50a249765e637a8e93fd0e09c01b1a7 data\goldenscarabmod\tags\item\golden_items.json
 2d71ac1f378a0dfbd1052e652a7f8ea10260a50d data\goldenscarabmod\tags\item\golden_vegetal_food.json
 75134a16652be64360d12ceec6d368a351aeac59 data\goldenscarabmod\tags\item\ant_food.json
 756d072723f73f12ff05348f05a37afb410e3ebf data\minecraft\tags\item\bee_food.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\minecraft\tags\item\saplings.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\minecraft\tags\item\leaves.json
 79fa77e328bbb628c712e5a0edbeb0884e080a8b data\goldenscarabmod\tags\item\macuahuitl.json
 6dd5fb263172d97e305663e50023e93c0f71fb51 data\minecraft\tags\item\planks.json
 5e63f51a28f612e28feb78f208daf274c3b8d6a8 data\minecraft\tags\item\logs_that_burn.json
-68707c36ba20600108f915cd9ecd808770f1b48c data\goldenscarabmod\tags\item\ant_forageable.json
+9aa0bd8372827997d866bd683c405ca90d90b6e2 data\goldenscarabmod\tags\item\ant_forageable.json
 4d6df791138a155621dc399cce757deb3844ce5f data\minecraft\tags\item\meat.json
 b76c151abf4d52852c393efc199e2ab7768d58db data\minecraft\tags\item\trim_materials.json
 94fab21b59b945115805f6ad84c447690999ce6a data\goldenscarabmod\tags\item\lapis_blocks.json

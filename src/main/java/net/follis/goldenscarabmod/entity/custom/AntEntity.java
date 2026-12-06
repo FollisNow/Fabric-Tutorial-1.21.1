@@ -4,6 +4,7 @@ import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.block.entity.custom.AntColonyBlockEntity;
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.entity.colony.AntColonyWorkGoal;
+import net.follis.goldenscarabmod.entity.colony.AntReturnHomeGoal;
 import net.follis.goldenscarabmod.entity.surface.SurfaceClinger;
 import net.follis.goldenscarabmod.entity.surface.SurfaceCrawl;
 import net.follis.goldenscarabmod.entity.surface.SurfaceMoveControl;
@@ -14,9 +15,9 @@ import net.minecraft.entity.*;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.attribute.*;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -26,11 +27,13 @@ import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -47,7 +50,23 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
 
     private static final TrackedData<ItemStack> CARRIED =
             DataTracker.registerData(AntEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    private static final TrackedData<Integer> RANK =
+            DataTracker.registerData(AntEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
+    public static final int MAX_RANK = 5;
+    // per rank: +5 % size, +15 % speed, +15 % work speed, +0.25 damage, +2 max health
+    private static final double RANK_SIZE = 0.05;
+    private static final double RANK_SPEED = 0.15;
+    private static final double RANK_WORK = 0.15;
+    private static final double RANK_DAMAGE = 0.25;
+    private static final double RANK_HEALTH = 2.0;
+    private static final Identifier RANK_SIZE_ID = Identifier.of(GoldenScarabMod.MOD_ID, "ant_rank_size");
+    private static final Identifier RANK_SPEED_ID = Identifier.of(GoldenScarabMod.MOD_ID, "ant_rank_speed");
+    private static final Identifier RANK_DAMAGE_ID = Identifier.of(GoldenScarabMod.MOD_ID, "ant_rank_damage");
+    private static final Identifier RANK_HEALTH_ID = Identifier.of(GoldenScarabMod.MOD_ID, "ant_rank_health");
+
+    /** Client only: the scale last used for the hitbox (see tick). */
+    private float lastScale = 1.0F;
     /** Items an ant carries per trip. */
     public static final int CARRY_CAPACITY = 4;
 
@@ -110,11 +129,20 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         this.goalSelector.add(2, new AntColonyWorkGoal(this, 1.0D));
         this.goalSelector.add(3, new AntMateGoal(this, 1.15D));
         this.goalSelector.add(4, new TemptGoal(this, 1.25D, this::foodSelector, false));
+        this.goalSelector.add(4, new AntReturnHomeGoal(this, 1.0D));
         this.goalSelector.add(5, new SurfaceWanderGoal<>(this, 1.0D));
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 1.0D) {
             @Override
             public boolean canStart() {
                 return !AntEntity.this.isOnSurface() && super.canStart();
+            }
+
+            /** Idle ants stay inside their colony's area: a target outside it is simply not taken. */
+            @Nullable
+            @Override
+            protected Vec3d getWanderTarget() {
+                Vec3d target = super.getWanderTarget();
+                return target != null && AntEntity.this.isInHomeRange(target) ? target : null;
             }
         });
 
@@ -193,16 +221,19 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     /** Every melee attempt (MeleeAttackGoal and friends call this) plays the bite animation on the clients. */
     @Override
     public boolean tryAttack(Entity target) {
-        if (!this.getWorld().isClient) {
-            this.getWorld().sendEntityStatus(this, STATUS_ATTACK);
-        }
+        this.playBiteAnimation();
         // Clear the victim's invulnerability frames first: every ant of the swarm deals its full damage.
         if (target instanceof LivingEntity) {
             target.timeUntilRegen = 0;
         }
         return super.tryAttack(target);
     }
-
+    /** Starts the bite animation on the clients (fights, and the colony work goal when it harvests or builds). */
+    public void playBiteAnimation() {
+        if (!this.getWorld().isClient) {
+            this.getWorld().sendEntityStatus(this, STATUS_ATTACK);
+        }
+    }
     @Override
     public void handleStatus(byte status) {
         if (status == STATUS_ATTACK) {
@@ -247,7 +278,11 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         }
         return super.damage(source, amount);
     }
-
+    /** Ants get buried by their own construction work (and by each other's): that must not hurt them. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return source.isOf(DamageTypes.IN_WALL) || super.isInvulnerableTo(source);
+    }
     @Override
     public void tick() {
         super.tick();
@@ -261,6 +296,13 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
             this.checkColonyStillExists();
         }
         this.surfaceCrawl.tick();
+        if (this.getWorld().isClient) {
+            float scale = (float) this.getAttributeValue(EntityAttributes.GENERIC_SCALE);
+            if (scale != this.lastScale) {
+                this.lastScale = scale;
+                this.calculateDimensions();
+            }
+        }
         if (this.getWorld().isClient()) {
             this.idleAnimationState.startIfNotRunning(this.age);
         }
@@ -319,7 +361,16 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         double radius = (colony != null ? colony.getColonyRadius() : AntColonyBlockEntity.RADIUS_MIN) + extra;
         return entity.squaredDistanceTo(Vec3d.ofCenter(nest)) <= radius * radius;
     }
-
+    /** Is this point inside the area of this ant's colony? Always true for wild ants and when the nest is not loaded. */
+    public boolean isInHomeRange(Vec3d point) {
+        BlockPos nest = this.colonyPos;
+        AntColonyBlockEntity colony = nest == null ? null : this.getColony();
+        if (colony == null) {
+            return true;
+        }
+        double radius = colony.getColonyRadius();
+        return point.squaredDistanceTo(Vec3d.ofCenter(nest)) <= radius * radius;
+    }
     @Override
     public boolean shouldAngerAt(LivingEntity entity) {
         return super.shouldAngerAt(entity) && this.isInColonyZone(entity, 0.0);
@@ -365,6 +416,56 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     }
 
     // =====================================================================
+    // Rank (see AntColonyBlockEntity.promoteAnts)
+    // =====================================================================
+
+    public int getRank() { return this.dataTracker.get(RANK); }
+
+    /** Sets the rank and re-applies its bonuses. A promotion also heals by the max health it gives. */
+    public void setRank(int rank) {
+        int clamped = MathHelper.clamp(rank, 0, MAX_RANK);
+        int before = this.getRank();
+        this.dataTracker.set(RANK, clamped);
+        this.applyRank();
+        if (clamped > before) {
+            this.setHealth(this.getHealth() + (float) (RANK_HEALTH * (clamped - before)));
+        }
+    }
+
+    /** 1.0 at rank 0, +0.15 per rank: jobs of the work goal take that much less time. */
+    public double getWorkSpeed() {
+        return 1.0 + RANK_WORK * this.getRank();
+    }
+
+    /** Idempotent: removes the rank modifiers and puts them back for the current rank (also used after loading). */
+    private void applyRank() {
+        int rank = this.getRank();
+        this.setRankModifier(EntityAttributes.GENERIC_SCALE, RANK_SIZE_ID,
+                RANK_SIZE * rank, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        this.setRankModifier(EntityAttributes.GENERIC_MOVEMENT_SPEED, RANK_SPEED_ID,
+                RANK_SPEED * rank, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        this.setRankModifier(EntityAttributes.GENERIC_ATTACK_DAMAGE, RANK_DAMAGE_ID,
+                RANK_DAMAGE * rank, EntityAttributeModifier.Operation.ADD_VALUE);
+        this.setRankModifier(EntityAttributes.GENERIC_MAX_HEALTH, RANK_HEALTH_ID,
+                RANK_HEALTH * rank, EntityAttributeModifier.Operation.ADD_VALUE);
+        if (!this.getWorld().isClient) {
+            this.calculateDimensions(); // the hitbox follows the size attribute
+        }
+    }
+
+    private void setRankModifier(RegistryEntry<EntityAttribute> attribute, Identifier id, double value,
+                                 EntityAttributeModifier.Operation operation) {
+        EntityAttributeInstance instance = this.getAttributeInstance(attribute);
+        if (instance == null) {
+            return;
+        }
+        instance.removeModifier(id);
+        if (value != 0.0) {
+            instance.addTemporaryModifier(new EntityAttributeModifier(id, value, operation));
+        }
+    }
+
+    // =====================================================================
     // Sounds (placeholders: still the locust's guardian sounds)
     // =====================================================================
 
@@ -407,6 +508,7 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         builder.add(DATA_ID_TYPE_VARIANT, 0);
         builder.add(CARRIED, ItemStack.EMPTY);
         builder.add(SURFACE, -1);
+        builder.add(RANK, 0);
     }
 
     public AntVariant getVariant() {
@@ -434,6 +536,7 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
         if (!this.getCarried().isEmpty()) {
             nbt.put("Carried", this.getCarried().encode(this.getRegistryManager()));
         }
+        nbt.putInt("Rank", this.getRank());
     }
 
     /**
@@ -448,6 +551,8 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.dataTracker.set(RANK, MathHelper.clamp(nbt.getInt("Rank"), 0, MAX_RANK));
+        this.applyRank();
         this.dataTracker.set(DATA_ID_TYPE_VARIANT, nbt.getInt("Variant"));
         this.surfaceCrawl.readNbt(nbt);
         if (nbt.containsUuid("ColonyId") && nbt.contains("ColonyPos")) {

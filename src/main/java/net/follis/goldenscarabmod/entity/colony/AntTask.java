@@ -11,6 +11,9 @@ public sealed interface AntTask {
     /** Gather something from a block. */
     record Harvest(BlockPos pos, AntHarvestRules.Rule rule) implements AntTask {}
 
+    /** Take a dirt pile out of the storage and place it at pos (see AntBuildPlanner). */
+    record Build(BlockPos pos) implements AntTask {}
+
     /** Work at the nest. Nothing is reserved: inputs are only taken when the work is done. */
     final class Craft implements AntTask {
         private final AntRecipe recipe;

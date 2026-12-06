@@ -1,25 +1,29 @@
 package net.follis.goldenscarabmod.entity.colony;
 
 import net.follis.goldenscarabmod.GoldenScarabMod;
+import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.block.entity.custom.AntColonyBlockEntity;
 import net.follis.goldenscarabmod.entity.custom.AntEntity;
 import net.follis.goldenscarabmod.entity.surface.SurfaceNavigation;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
 /**
- * The ant's whole colony job in one goal: ask the colony for a task, do it (fetch / harvest / craft), then carry
+ * The ant's whole colony job in one goal: ask the colony for a task, do it (fetch / harvest / craft / build), then carry
  * whatever it holds to the nest. Also restarts straight into DELIVER for an ant that is already carrying something.
  */
 public class AntColonyWorkGoal extends Goal {
@@ -29,11 +33,15 @@ public class AntColonyWorkGoal extends Goal {
     private static final int STUCK_WINDOW = 80;
     private static final double STUCK_MOVE_SQ = 1.0;
     private static final int WORK_TICKS = 60;
+    private static final int BUILD_TICKS = 30;
+
+    /** The bite animation is replayed this often while the ant works on a block. */
+    private static final int BITE_INTERVAL = 12;
     private static final double PICKUP_REACH_SQ = 2.25;
     private static final double HARVEST_REACH_SQ = 2.25;
     private static final double NEST_REACH_SQ = 3.3; // craft + deliver: the nest block itself is solid
 
-    private enum Phase { DELIVER, FETCH, HARVEST, CRAFT }
+    private enum Phase { DELIVER, FETCH, HARVEST, CRAFT, BUILD }
 
     private final AntEntity ant;
     private final double speed;
@@ -95,6 +103,7 @@ public class AntColonyWorkGoal extends Goal {
     private static Phase phaseOf(AntTask task) {
         if (task instanceof AntTask.Fetch) return Phase.FETCH;
         if (task instanceof AntTask.Harvest) return Phase.HARVEST;
+        if (task instanceof AntTask.Build) return Phase.BUILD;
         return Phase.CRAFT;
     }
 
@@ -175,6 +184,9 @@ public class AntColonyWorkGoal extends Goal {
             case CRAFT -> {
                 if (this.task instanceof AntTask.Craft craft) this.craft(craft); else this.finished = true;
             }
+            case BUILD -> {
+                if (this.task instanceof AntTask.Build build) this.build(build); else this.finished = true;
+            }
         }
     }
 
@@ -228,6 +240,9 @@ public class AntColonyWorkGoal extends Goal {
         }
         if (this.task instanceof AntTask.Harvest harvest) {
             return "harvest " + harvest.pos().toShortString();
+        }
+        if (this.task instanceof AntTask.Build build) {
+            return "build " + build.pos().toShortString();
         }
         if (this.task instanceof AntTask.Craft craft) {
             return "craft " + craft.recipe().id();
@@ -306,15 +321,7 @@ public class AntColonyWorkGoal extends Goal {
 
         Vec3d centre = Vec3d.ofCenter(target);
         if (this.workTicks == 0 && !this.inReach(target, centre)) {
-            boolean planTick = this.ticks % REPATH_INTERVAL == 0;
-            boolean ok = this.goTo(target, true);
-            if (planTick) { // goTo reports true in between plans, so only a planning tick can say "no route"
-                if (ok) {
-                    this.noRoute = 0;
-                } else if (++this.noRoute >= 2) {
-                    this.fail("no route to the block");
-                }
-            }
+            this.approach(target);
             return;
         }
         if (this.workTicks == 0) {
@@ -327,7 +334,13 @@ public class AntColonyWorkGoal extends Goal {
 
         this.ant.getLookControl().lookAt(centre.x, centre.y, centre.z);
         this.workTicks++;
-        int stage = Math.min(9, this.workTicks * 10 / WORK_TICKS);
+        if (this.workTicks % BITE_INTERVAL == 1) {
+            this.ant.playBiteAnimation();
+        }
+
+        int needed = this.scaled(WORK_TICKS);
+        int stage = Math.min(9, this.workTicks * 10 / needed);
+
         if (stage != this.lastCrackStage) { // the packet goes to every nearby player: only send real changes
             this.lastCrackStage = stage;
             world.setBlockBreakingInfo(this.ant.getId(), target, stage);
@@ -339,19 +352,31 @@ public class AntColonyWorkGoal extends Goal {
                     sounds.getVolume() * 0.4F, sounds.getPitch() * 1.4F);
         }
 
-        if (this.workTicks >= WORK_TICKS) {
+        if (this.workTicks >= needed) {
             if (!rule.condition().test(world, target, state)) {
-                this.fail("harvest condition no longer met");
+                this.fail("harvest condition no longer met", false);
                 return;
             }
             ItemStack yield = AntHarvestRules.roll(rule, state, this.ant.getRandom(), this.colony::roomFor);
-            if (rule.effect() != null) {
-                if (yield == null) { // the storage filled up meanwhile: do not destroy a block for nothing
+
+            // A simulated rule (leaves...) is a real break when the ants are clearing the nest's surroundings and
+            // more of that resource remains elsewhere. Decided now, so it is always up to date.
+            // A simulated rule (leaves...) is a real break when the ants are clearing the nest's surroundings.
+            // A clearing break goes ahead even if the storage cannot take the drops: the job is the clearing.
+            boolean clearing = rule.effect() == null && this.colony.mayClear(rule, target);
+            AntHarvestRules.Effect effect = clearing ? AntHarvestRules.BREAK : rule.effect();
+            if (rule.effect() == null) {
+                this.colony.noteClearing(clearing);
+            }
+
+            if (effect != null) {
+                if (yield == null && !clearing) { // the storage filled up meanwhile: do not destroy a block for nothing
                     this.cooldownOnStop = 200;
                     this.completeTask();
                     return;
                 }
-                rule.effect().apply(world, target, state, this.ant);
+                effect.apply(world, target, state, this.ant);
+                this.colony.blockChanged(target);
             } else {
                 world.playSound(null, target, sounds.getBreakSound(), SoundCategory.BLOCKS,
                         sounds.getVolume() * 0.6F, sounds.getPitch() * 1.4F);
@@ -359,7 +384,7 @@ public class AntColonyWorkGoal extends Goal {
             if (yield != null) {
                 this.ant.setCarried(yield);
             }
-            this.cooldownOnStop = rule.depleteTicks();
+            this.cooldownOnStop = effect == null ? rule.depleteTicks() : 0; // a really broken block needs no regrowth timer
             this.colony.report(harvest, true);
             this.completeTask();
         }
@@ -368,6 +393,86 @@ public class AntColonyWorkGoal extends Goal {
     private boolean inReach(BlockPos target, Vec3d centre) {
         return this.distanceSqTo(centre) <= HARVEST_REACH_SQ
                 || this.ant.getSurfaceCrawl().cell().getManhattanDistance(target) == 1;
+    }
+
+    /** Walk toward a block to work on. Gives up after two planning ticks in a row without a route. */
+    private void approach(BlockPos target) {
+        boolean planTick = this.ticks % REPATH_INTERVAL == 0;
+        boolean ok = this.goTo(target, true);
+        if (planTick) { // goTo reports true in between plans, so only a planning tick can say "no route"
+            if (ok) {
+                this.noRoute = 0;
+            } else if (++this.noRoute >= 2) {
+                this.fail("no route to the block");
+            }
+        }
+    }
+
+    /**
+     * Two legs: take a dirt pile out of the storage at the nest (the ant carries it from then on), then walk next to
+     * the site and place it. Whatever goes wrong on the second leg leaves the pile in the ant's hands: the usual
+     * DELIVER carries it back to the nest.
+     */
+    private void build(AntTask.Build build) {
+        ServerWorld world = this.world();
+        BlockPos site = build.pos();
+
+        // 1) the material
+        if (this.ant.getCarried().isEmpty()) {
+            Vec3d nest = Vec3d.ofCenter(this.colony.getPos());
+            if (this.distanceSqTo(nest) > NEST_REACH_SQ) {
+                this.goTo(this.colony.getPos(), false);
+                return;
+            }
+            ItemStack material = this.colony.takeBuildMaterial();
+            if (material.isEmpty()) { // another ant took the last one: not our failure
+                this.completeTask();
+                return;
+            }
+            this.ant.setCarried(material);
+            this.halt();
+            this.resetProgress(); // the second leg gets its own timeout and stuck timer
+            return;
+        }
+
+        // 2) the site
+        if (!AntBuildPlanner.isFree(world, site)) { // filled by something else: the pile goes back to the nest
+            this.completeTask();
+            return;
+        }
+        Vec3d centre = Vec3d.ofCenter(site);
+        if (this.workTicks == 0) {
+            if (!this.inReach(site, centre)) {
+                this.approach(site);
+                return;
+            }
+            this.halt();
+        }
+
+        this.ant.getLookControl().lookAt(centre.x, centre.y, centre.z);
+        this.workTicks++;
+        if (this.workTicks % BITE_INTERVAL == 1) {
+            this.ant.playBiteAnimation();
+        }
+        if (this.workTicks < this.scaled(BUILD_TICKS)) {
+            return;
+        }
+
+        // Placed no matter who stands there. Ants inside the cell are lifted on top of the new block.
+        BlockState pile = ModBlocks.DIRT_PILE.getDefaultState();
+        if (!pile.canPlaceAt(world, site)) {
+            this.fail("pile cannot be placed here", false);
+            return;
+        }
+        world.setBlockState(site, pile, Block.NOTIFY_ALL);
+        for (AntEntity other : world.getEntitiesByClass(AntEntity.class, new Box(site), Entity::isAlive)) {
+            other.requestTeleport(other.getX(), site.getY() + 1.0, other.getZ());
+        }
+        BlockSoundGroup sounds = pile.getSoundGroup();
+        world.playSound(null, site, sounds.getPlaceSound(), SoundCategory.BLOCKS,
+                sounds.getVolume() * 0.6F, sounds.getPitch() * 1.4F);
+        this.ant.setCarried(ItemStack.EMPTY);
+        this.completeTask();
     }
 
     private void craft(AntTask.Craft craft) {
@@ -387,7 +492,7 @@ public class AntColonyWorkGoal extends Goal {
             this.world().playSound(null, this.colony.getPos(), sounds.getHitSound(), SoundCategory.BLOCKS,
                     sounds.getVolume() * 0.4F, sounds.getPitch() * 1.4F);
         }
-        if (this.workTicks >= craft.recipe().workTicks()) {
+        if (this.workTicks >= this.scaled(craft.recipe().workTicks())) {
             if (!this.colony.completeCraft(craft, this.ant)) {
                 this.fail("craft no longer possible");
                 return;
@@ -412,7 +517,10 @@ public class AntColonyWorkGoal extends Goal {
     private double distanceSqTo(Vec3d point) {
         return this.ant.getBoundingBox().getCenter().squaredDistanceTo(point);
     }
-
+    /** Ticks a job takes for this ant: ranked ants work faster. */
+    private int scaled(int ticks) {
+        return Math.max(1, Math.round(ticks / (float) this.ant.getWorkSpeed()));
+    }
     private void goTo(Entity target) {
         if (this.ant.getNavigation() instanceof SurfaceNavigation nav) {
             if (this.ticks % REPATH_INTERVAL == 0) {

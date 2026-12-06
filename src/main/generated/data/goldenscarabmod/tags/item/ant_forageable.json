@@ -6,6 +6,9 @@
     "minecraft:feather",
     "minecraft:sugar_cane",
     "minecraft:sugar",
-    "minecraft:string"
+    "minecraft:string",
+    "#minecraft:saplings",
+    "#minecraft:leaves",
+    "goldenscarabmod:dirt_pile"
   ]
 }
