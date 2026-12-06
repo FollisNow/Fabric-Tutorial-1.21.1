@@ -125,7 +125,7 @@ public class GoldenScarabMod implements ModInitializer {
 
 		FuelRegistry.INSTANCE.add(ModItems.STARLIGHT_ASHES, 600);
 
-		SurfaceNavigation.debug = true;
+		SurfaceNavigation.debug = false;
 		SurfaceCrawl.debug = false;
 
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, rm, ok) -> {

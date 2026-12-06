@@ -312,6 +312,10 @@
   "block.goldenscarabmod.pink_dianthus": "Pink Dianthus",
   "block.goldenscarabmod.potted_pink_dianthus": "Potted Pink Dianthus",
 
+  "block.goldenscarabmod.dirt_pile": "Dirt Pile",
+  "block.goldenscarabmod.ant_colony_stump": "Ant Colony Stump",
+  "block.goldenscarabmod.ant_colony_golden_stump": "Ant Colony Golden Stump",
+
 
   "_section.golden_nature": "===== GOLDEN TREES AND TERRAIN =====",
   "block.goldenscarabmod.golden_dirt": "Golden Dirt",
