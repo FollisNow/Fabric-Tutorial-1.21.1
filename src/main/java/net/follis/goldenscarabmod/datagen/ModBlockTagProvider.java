@@ -120,6 +120,30 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         getOrCreateTagBuilder(BlockTags.BEEHIVES)
                 .add(ModBlocks.AMETHYST_BEE_HIVE);
 
+        getOrCreateTagBuilder(ModTags.Blocks.FOLLY_FLOWERS)
+                .add(ModBlocks.FOLLY_DIANTHUS)
+                .add(ModBlocks.FOLLY_GLADIOLUS)
+                .add(ModBlocks.FOLLY_AMARANTHUS)
+                .add(ModBlocks.FOLLY_CROCUS)
+                .add(ModBlocks.FOLLY_PALULU)
+                .add(ModBlocks.FOLLY_HYACINTH);
+
+        getOrCreateTagBuilder(BlockTags.SMALL_FLOWERS)
+                .add(ModBlocks.YELLOW_MARIGOLD)
+                .add(ModBlocks.BLUE_MARIGOLD)
+                .add(ModBlocks.AURORA_FIRE_MARIGOLD)
+                .add(ModBlocks.PINK_DIANTHUS)
+                .add(ModBlocks.PINK_GLADIOLUS)
+                .add(ModBlocks.RED_AMARANTHUS)
+                .add(ModBlocks.MAUVE_CROCUS)
+                .add(ModBlocks.RED_PALULU)
+                .add(ModBlocks.PURPLE_HYACINTH)
+                .add(ModBlocks.HOOKERS_LIPS)
+                .addTag(ModTags.Blocks.FOLLY_FLOWERS);
+
+
+
+
         getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
                 .add(ModBlocks.PINK_GARNET_DEEPSLATE_ORE);
 

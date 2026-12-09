@@ -17,6 +17,8 @@ public class ModTags {
         public static final TagKey<Block> NEEDS_GOLDEN_TOOL = createTag("needs_golden_tool");
         public static final TagKey<Block> INCORRECT_FOR_GOLDEN_TOOL = createTag("incorrect_for_golden_tool");
 
+        public static final TagKey<Block> FOLLY_FLOWERS = createTag("folly_flowers");
+
         private static TagKey<Block> createTag(String name) {
             return TagKey.of(RegistryKeys.BLOCK, Identifier.of(GoldenScarabMod.MOD_ID, name));
         }

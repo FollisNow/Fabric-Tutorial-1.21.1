@@ -161,6 +161,14 @@ public class ModEntities {
             EntityType.Builder.<GoldenNeedleProjectileEntity>create(GoldenNeedleProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.5f, 0.5f).build());
 
+    public static final EntityType<GoldenChakramProjectileEntity> GOLDEN_CHAKRAM = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "golden_chakram"),
+            EntityType.Builder.<GoldenChakramProjectileEntity>create(GoldenChakramProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.75f, 0.15f)
+                    .maxTrackingRange(8)
+                    .trackingTickInterval(1)
+                    .build());
+
     public static final EntityType<MiniSunProjectileEntity> MINI_SUN = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "mini_sun"),
             EntityType.Builder.<MiniSunProjectileEntity>create(MiniSunProjectileEntity::new, SpawnGroup.MISC)

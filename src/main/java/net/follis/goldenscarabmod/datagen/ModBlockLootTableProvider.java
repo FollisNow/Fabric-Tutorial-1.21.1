@@ -107,6 +107,29 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
         addPottedPlantDrops(ModBlocks.POTTED_FOLLY_DIANTHUS);
         addDrop(ModBlocks.PINK_DIANTHUS);
         addPottedPlantDrops(ModBlocks.POTTED_PINK_DIANTHUS);
+        addDrop(ModBlocks.MAUVE_CROCUS);
+        addPottedPlantDrops(ModBlocks.POTTED_MAUVE_CROCUS);
+        addDrop(ModBlocks.HOOKERS_LIPS);
+        addPottedPlantDrops(ModBlocks.POTTED_HOOKERS_LIPS);
+        addDrop(ModBlocks.PURPLE_HYACINTH);
+        addPottedPlantDrops(ModBlocks.POTTED_PURPLE_HYACINTH);
+        addDrop(ModBlocks.PINK_GLADIOLUS);
+        addPottedPlantDrops(ModBlocks.POTTED_PINK_GLADIOLUS);
+        addDrop(ModBlocks.FOLLY_CROCUS);
+        addPottedPlantDrops(ModBlocks.POTTED_FOLLY_CROCUS);
+        addDrop(ModBlocks.FOLLY_GLADIOLUS);
+        addPottedPlantDrops(ModBlocks.POTTED_FOLLY_GLADIOLUS);
+        addDrop(ModBlocks.FOLLY_HYACINTH);
+        addPottedPlantDrops(ModBlocks.POTTED_FOLLY_HYACINTH);
+        addDrop(ModBlocks.RED_PALULU);
+        addPottedPlantDrops(ModBlocks.POTTED_RED_PALULU);
+        addDrop(ModBlocks.FOLLY_PALULU);
+        addPottedPlantDrops(ModBlocks.POTTED_FOLLY_PALULU);
+        addDrop(ModBlocks.RED_AMARANTHUS);
+        addPottedPlantDrops(ModBlocks.POTTED_RED_AMARANTHUS);
+        addDrop(ModBlocks.FOLLY_AMARANTHUS);
+        addPottedPlantDrops(ModBlocks.POTTED_FOLLY_AMARANTHUS);
+
         this.addDrop(ModBlocks.GOLD_ROSE_BUSH, block -> this.dropsWithProperty(block, TallPlantBlock.HALF, DoubleBlockHalf.LOWER));
 
         addDrop(ModBlocks.PINK_GARNET_END_ORE, multipleOreDrops(ModBlocks.PINK_GARNET_END_ORE, ModItems.RAW_PINK_GARNET, 4, 9));

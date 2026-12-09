@@ -1,10 +1,10 @@
-// 1.21.1	2026-12-06T20:47:37.4497161	Golden Scarab Mod/Tags for minecraft:item
+// 1.21.1	2026-12-09T21:55:35.9491656	Golden Scarab Mod/Tags for minecraft:item
 6a5c9304ab089d53eaefeeb10e9219373f625870 data\minecraft\tags\item\trim_templates.json
 dd7f01ca5e0465e653295de80eaba716a99e4e4d data\goldenscarabmod\tags\item\gold_blocks.json
 4a86b6a6b50a249765e637a8e93fd0e09c01b1a7 data\goldenscarabmod\tags\item\golden_items.json
 2d71ac1f378a0dfbd1052e652a7f8ea10260a50d data\goldenscarabmod\tags\item\golden_vegetal_food.json
 75134a16652be64360d12ceec6d368a351aeac59 data\goldenscarabmod\tags\item\ant_food.json
-756d072723f73f12ff05348f05a37afb410e3ebf data\minecraft\tags\item\bee_food.json
+7cc7b6ad9e5520745fc5afe9553132e3b0d9a40f data\minecraft\tags\item\bee_food.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\minecraft\tags\item\saplings.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\minecraft\tags\item\leaves.json
 79fa77e328bbb628c712e5a0edbeb0884e080a8b data\goldenscarabmod\tags\item\macuahuitl.json
@@ -17,5 +17,5 @@ b76c151abf4d52852c393efc199e2ab7768d58db data\minecraft\tags\item\trim_materials
 035ff7ade395a8a79da79aa6261b2811d3a529f8 data\goldenscarabmod\tags\item\locust_items.json
 b29ecfa02bc095fb4c3ecf2f9ddf9d89d6227ac4 data\minecraft\tags\item\trimmable_armor.json
 b061f9f9cc52f01c6b0e053ffaf4d47d0ba3da79 data\goldenscarabmod\tags\item\golden_food.json
-0e1afebc113c2b096830dc4596e692479a0d5ed5 data\minecraft\tags\item\swords.json
+4bce307b7fb9a63065f081590e541264cc071c03 data\minecraft\tags\item\swords.json
 dd0090a60662f68d1aed949bb2845465ea8a3711 data\goldenscarabmod\tags\item\transformable_items.json

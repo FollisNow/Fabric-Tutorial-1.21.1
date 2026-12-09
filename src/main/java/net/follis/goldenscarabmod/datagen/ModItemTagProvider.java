@@ -30,7 +30,8 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.GOLDEN_NEEDLE)
                 .add(ModItems.WOODEN_MACUAHUITL)
                 .add(ModItems.GOLDEN_MACUAHUITL)
-                .add(ModItems.GOLDEN_KNIFE);
+                .add(ModItems.GOLDEN_KNIFE)
+                .add(ModItems.GOLDEN_CHAKRAM);
 
 
         getOrCreateTagBuilder(ItemTags.TRIMMABLE_ARMOR)
@@ -58,7 +59,15 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModBlocks.AURORA_FIRE_MARIGOLD.asItem())
                 .add(ModBlocks.BLUE_MARIGOLD.asItem())
                 .add(ModBlocks.FOLLY_DIANTHUS.asItem())
-                .add(ModBlocks.PINK_DIANTHUS.asItem());
+                .add(ModBlocks.PINK_DIANTHUS.asItem())
+                .add(ModBlocks.MAUVE_CROCUS.asItem())
+                .add(ModBlocks.HOOKERS_LIPS.asItem())
+                .add(ModBlocks.PURPLE_HYACINTH.asItem())
+                .add(ModBlocks.PINK_GLADIOLUS.asItem())
+                .add(ModBlocks.RED_PALULU.asItem())
+                .add(ModBlocks.FOLLY_PALULU.asItem())
+                .add(ModBlocks.RED_AMARANTHUS.asItem())
+                .add(ModBlocks.FOLLY_AMARANTHUS.asItem());
 
         getOrCreateTagBuilder(ModTags.Items.LAPIS_BLOCKS)
                 .add(Blocks.LAPIS_BLOCK.asItem())

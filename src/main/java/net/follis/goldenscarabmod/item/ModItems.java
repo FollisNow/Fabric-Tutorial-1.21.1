@@ -8,7 +8,6 @@ import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.item.custom.*;
 import net.follis.goldenscarabmod.sound.ModSounds;
 import net.follis.goldenscarabmod.util.BugRegistry;
-import net.follis.goldenscarabmod.util.IBugVariants;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -279,6 +278,10 @@ public class ModItems {
     public static final Item GOLDEN_NEEDLE = registerItem("golden_needle",
             new GoldenNeedleItem(ModToolMaterials.GOLDEN, new Item.Settings()
                     .attributeModifiers(GoldenNeedleItem.createAttributeModifiers(ModToolMaterials.GOLDEN, 2, -1.4f))));
+
+    public static final Item GOLDEN_CHAKRAM = registerItem("golden_chakram",
+            new GoldenChakramItem(ModToolMaterials.GOLDEN, new Item.Settings()
+                    .attributeModifiers(GoldenChakramItem.createAttributeModifiers(ModToolMaterials.GOLDEN, 2, -1.4f))));
 
     public static final Item MINI_SUN = registerItem("mini_sun",
             new MiniSunItem(new Item.Settings().maxCount(1)));

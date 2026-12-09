@@ -118,6 +118,7 @@ public class ModItemGroups {
                         entries.add(ModItems.WOODEN_MACUAHUITL);
                         entries.add(ModItems.GOLDEN_MACUAHUITL);
                         entries.add(ModItems.GOLDEN_KNIFE);
+                        entries.add(ModItems.GOLDEN_CHAKRAM);
 
                     }).build());
 
@@ -258,6 +259,17 @@ public class ModItemGroups {
                         entries.add(ModBlocks.BLUE_MARIGOLD);
                         entries.add(ModBlocks.FOLLY_DIANTHUS);
                         entries.add(ModBlocks.PINK_DIANTHUS);
+                        entries.add(ModBlocks.MAUVE_CROCUS);
+                        entries.add(ModBlocks.HOOKERS_LIPS);
+                        entries.add(ModBlocks.PURPLE_HYACINTH);
+                        entries.add(ModBlocks.PINK_GLADIOLUS);
+                        entries.add(ModBlocks.FOLLY_CROCUS);
+                        entries.add(ModBlocks.FOLLY_GLADIOLUS);
+                        entries.add(ModBlocks.FOLLY_HYACINTH);
+                        entries.add(ModBlocks.RED_PALULU);
+                        entries.add(ModBlocks.FOLLY_PALULU);
+                        entries.add(ModBlocks.RED_AMARANTHUS);
+                        entries.add(ModBlocks.FOLLY_AMARANTHUS);
                         entries.add(ModBlocks.GOLD_ROSE_BUSH);
 
                         entries.add(ModBlocks.CHAIR);

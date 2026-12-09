@@ -68,6 +68,18 @@ public class ModModelProvider extends FabricModelProvider {
         blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.BLUE_MARIGOLD, ModBlocks.POTTED_BLUE_MARIGOLD, BlockStateModelGenerator.TintType.NOT_TINTED);
         blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_DIANTHUS, ModBlocks.POTTED_FOLLY_DIANTHUS, BlockStateModelGenerator.TintType.NOT_TINTED);
         blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.PINK_DIANTHUS, ModBlocks.POTTED_PINK_DIANTHUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.MAUVE_CROCUS, ModBlocks.POTTED_MAUVE_CROCUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.HOOKERS_LIPS, ModBlocks.POTTED_HOOKERS_LIPS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.PURPLE_HYACINTH, ModBlocks.POTTED_PURPLE_HYACINTH, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.PINK_GLADIOLUS, ModBlocks.POTTED_PINK_GLADIOLUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_CROCUS, ModBlocks.POTTED_FOLLY_CROCUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_GLADIOLUS, ModBlocks.POTTED_FOLLY_GLADIOLUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_HYACINTH, ModBlocks.POTTED_FOLLY_HYACINTH, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.RED_PALULU, ModBlocks.POTTED_RED_PALULU, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_PALULU, ModBlocks.POTTED_FOLLY_PALULU, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.RED_AMARANTHUS, ModBlocks.POTTED_RED_AMARANTHUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+        blockStateModelGenerator.registerFlowerPotPlant(ModBlocks.FOLLY_AMARANTHUS, ModBlocks.POTTED_FOLLY_AMARANTHUS, BlockStateModelGenerator.TintType.NOT_TINTED);
+
         blockStateModelGenerator.registerDoubleBlock(ModBlocks.GOLD_ROSE_BUSH, BlockStateModelGenerator.TintType.NOT_TINTED);
 
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.GOLDEN_DIRT);
@@ -300,6 +312,7 @@ public class ModModelProvider extends FabricModelProvider {
                 new Model(Optional.of(Identifier.of("item/template_spawn_egg")), Optional.empty()));
 
         itemModelGenerator.register(ModItems.GOLDEN_NEEDLE, Models.HANDHELD);
+        itemModelGenerator.register(ModItems.GOLDEN_CHAKRAM, Models.HANDHELD);
         itemModelGenerator.register(ModItems.WOODEN_MACUAHUITL, Models.HANDHELD);
         itemModelGenerator.register(ModItems.GOLDEN_MACUAHUITL, Models.HANDHELD);
         itemModelGenerator.register(ModItems.GOLDEN_KNIFE, Models.HANDHELD);

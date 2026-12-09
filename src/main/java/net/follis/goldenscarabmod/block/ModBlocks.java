@@ -274,12 +274,10 @@ public class ModBlocks {
             new FlowerBlock(StatusEffects.ABSORPTION, 100, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
     public static final Block POTTED_YELLOW_MARIGOLD = registerBlockWithoutBlockItem("potted_yellow_marigold",
             new FlowerPotBlock(YELLOW_MARIGOLD, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
-
     public static final Block AURORA_FIRE_MARIGOLD = registerBlock("aurora_fire_marigold",
             new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 200, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
     public static final Block POTTED_AURORA_FIRE_MARIGOLD = registerBlockWithoutBlockItem("potted_aurora_fire_marigold",
             new FlowerPotBlock(AURORA_FIRE_MARIGOLD, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
-
     public static final Block BLUE_MARIGOLD = registerBlock("blue_marigold",
             new FlowerBlock(StatusEffects.WATER_BREATHING, 200, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
     public static final Block POTTED_BLUE_MARIGOLD = registerBlockWithoutBlockItem("potted_blue_marigold",
@@ -289,7 +287,6 @@ public class ModBlocks {
             new FlowerBlock(StatusEffects.INSTANT_HEALTH, 20, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
     public static final Block POTTED_FOLLY_DIANTHUS = registerBlockWithoutBlockItem("potted_folly_dianthus",
             new FlowerPotBlock(FOLLY_DIANTHUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
-
     public static final Block PINK_DIANTHUS = registerBlock("pink_dianthus",
             new FlowerBlock(StatusEffects.REGENERATION, 100, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
     public static final Block POTTED_PINK_DIANTHUS = registerBlockWithoutBlockItem("potted_pink_dianthus",
@@ -297,6 +294,60 @@ public class ModBlocks {
 
     public static final Block GOLD_ROSE_BUSH = registerBlock("gold_rose_bush",
             new TallFlowerBlock(AbstractBlock.Settings.copy(Blocks.ROSE_BUSH)));
+
+    public static final Block MAUVE_CROCUS = registerBlock("mauve_crocus",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_MAUVE_CROCUS = registerBlockWithoutBlockItem("potted_mauve_crocus",
+            new FlowerPotBlock(MAUVE_CROCUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block HOOKERS_LIPS = registerBlock("hookers_lips",
+            new FlowerBlock(StatusEffects.NIGHT_VISION, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_HOOKERS_LIPS = registerBlockWithoutBlockItem("potted_hookers_lips",
+            new FlowerPotBlock(HOOKERS_LIPS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block PURPLE_HYACINTH = registerBlock("purple_hyacinth",
+            new FlowerBlock(StatusEffects.RESISTANCE, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_PURPLE_HYACINTH = registerBlockWithoutBlockItem("potted_purple_hyacinth",
+            new FlowerPotBlock(PURPLE_HYACINTH, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block PINK_GLADIOLUS = registerBlock("pink_gladiolus",
+            new FlowerBlock(StatusEffects.ABSORPTION, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_PINK_GLADIOLUS = registerBlockWithoutBlockItem("potted_pink_gladiolus",
+            new FlowerPotBlock(PINK_GLADIOLUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block FOLLY_CROCUS = registerBlock("folly_crocus",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_FOLLY_CROCUS = registerBlockWithoutBlockItem("potted_folly_crocus",
+            new FlowerPotBlock(FOLLY_CROCUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block FOLLY_GLADIOLUS = registerBlock("folly_gladiolus",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_FOLLY_GLADIOLUS = registerBlockWithoutBlockItem("potted_folly_gladiolus",
+            new FlowerPotBlock(FOLLY_GLADIOLUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block FOLLY_HYACINTH = registerBlock("folly_hyacinth",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_FOLLY_HYACINTH = registerBlockWithoutBlockItem("potted_folly_hyacinth",
+            new FlowerPotBlock(FOLLY_HYACINTH, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+    public static final Block RED_PALULU = registerBlock("red_palulu",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_RED_PALULU = registerBlockWithoutBlockItem("potted_red_palulu",
+            new FlowerPotBlock(RED_PALULU, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block FOLLY_PALULU = registerBlock("folly_palulu",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_FOLLY_PALULU = registerBlockWithoutBlockItem("potted_folly_palulu",
+            new FlowerPotBlock(FOLLY_PALULU, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block RED_AMARANTHUS = registerBlock("red_amaranthus",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_RED_AMARANTHUS = registerBlockWithoutBlockItem("potted_red_amaranthus",
+            new FlowerPotBlock(RED_AMARANTHUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
+
+    public static final Block FOLLY_AMARANTHUS = registerBlock("folly_amaranthus",
+            new FlowerBlock(StatusEffects.SPEED, 5, AbstractBlock.Settings.copy(Blocks.ALLIUM).nonOpaque().noCollision()));
+    public static final Block POTTED_FOLLY_AMARANTHUS = registerBlockWithoutBlockItem("potted_folly_amaranthus",
+            new FlowerPotBlock(FOLLY_AMARANTHUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
 
     // Gold furnitures
     public static final Block CHAIR = registerBlock("chair",
