@@ -5,13 +5,14 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Locusts eat grass and crops, then wait before eating again. Most wait minutes between meals." },
+      "text": "Locusts are known to destroy bountiful-promised harvests."
+    },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:locust{Variant:2}", "name": "Grasshopper", "text": "Plains and forests. Grass, wheat, carrots within 8 blocks." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:locust{Variant:3}", "name": "Red", "text": "Deserts. Grass and beetroots within 8 blocks." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:locust{Variant:1}", "name": "Dream", "text": "Also eats potatoes, within 16 blocks. Not seen in the wild." },
     {
       "type": "patchouli:text",
-      "text": "Flowers breed locusts.$(br2)An adult drops a snack when killed, and the Collector villager buys grasshopper, red and dream snacks for emeralds."
+      "text": "$(item)Diet$()$(br)Locusts tend to eat plants."
     }
   ]
 }

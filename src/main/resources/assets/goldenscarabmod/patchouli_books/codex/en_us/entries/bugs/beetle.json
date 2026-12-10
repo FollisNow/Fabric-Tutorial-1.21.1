@@ -13,6 +13,7 @@
     { "type": "patchouli:entity", "entity": "goldenscarabmod:beetle{Variant:4}", "name": "Rhinoceros", "text": "Dark forests." },
     {
       "type": "patchouli:text",
-      "text": "$(item)Breeding$()$(br)Flowers breed beetles. A child takes the colour of either parent."    }
+      "text": "$(item)Diet$()$(br)Beetles tend to eat plants, other insects and fungi."
+    }
   ]
 }

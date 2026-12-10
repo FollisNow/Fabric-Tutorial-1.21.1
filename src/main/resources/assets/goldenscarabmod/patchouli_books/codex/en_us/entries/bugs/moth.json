@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Moths roost on trunks and leaves, and bite back if angered. Wear gold and they will not bite.$(br2)Their colour follows the forest they were born in."
+      "text": "Moths roost on trunks and leaves, and bite back if angered. Wear gold and they leave you alone.$(br2)Their colour follows the forest they were born in."
     },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:moth{Variant:1}", "name": "Oak", "text": "Forests, flower forests, windswept forests." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:moth{Variant:3}", "name": "Birch", "text": "Birch forests, old growth or not." },
@@ -17,7 +17,11 @@
     { "type": "patchouli:entity", "entity": "goldenscarabmod:moth{Variant:16}", "name": "Acacia", "text": "Savannas, plateaus, windswept savannas." },
     {
       "type": "patchouli:text",
-      "text": "$(item)Breeding$()$(br)Flowers breed moths. Two of the same colour may, one time in a hundred, have a rare child. Two of different colours have a child of either parent's colour.$(br2)Rare moths have their own entry."
+      "text": "$(item)Diet$()$(br)Moths tend to eat plants."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Rare moths$()$(br)Rare moths have their own entry."
     }
   ]
 }

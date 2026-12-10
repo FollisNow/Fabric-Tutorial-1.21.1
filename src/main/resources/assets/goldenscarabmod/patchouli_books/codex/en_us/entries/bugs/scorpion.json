@@ -5,10 +5,14 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Scorpions come in red, black and blue. Their sting poisons for a few seconds, and they eat meat. Wear gold and they leave you alone."
+      "text": "Scorpions come in red, black and blue. Their sting poisons for a few seconds. Wear gold and they leave you alone."
     },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:scorpion{Variant:1}", "name": "Red", "text": "Deserts and badlands." },
     { "type": "patchouli:entity", "entity": "goldenscarabmod:scorpion{Variant:2}", "name": "Black", "text": "Found anywhere." },
-    { "type": "patchouli:entity", "entity": "goldenscarabmod:scorpion{Variant:3}", "name": "Blue", "text": "Found anywhere." }
+    { "type": "patchouli:entity", "entity": "goldenscarabmod:scorpion{Variant:3}", "name": "Blue", "text": "Found anywhere." },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Diet$()$(br)Scorpions tend to eat meat."
+    }
   ]
 }

@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Bug Net$() turns any arthropod you strike into a specimen. Spiders and other common arthropods become plain specimens.$(br2)A specimen shows the living bug, and keeps its colour and markings."
+      "text": "The $(item)Bug Net$() turns any arthropod you strike into a specimen. Spiders and other common arthropods become plain specimens."
     },
     {
       "type": "patchouli:text",
