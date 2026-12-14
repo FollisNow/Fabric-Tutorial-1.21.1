@@ -1,6 +1,7 @@
 package net.follis.goldenscarabmod.mixin;
 
 
+import net.follis.goldenscarabmod.effect.BleedStackingEffect;
 import net.follis.goldenscarabmod.effect.ModEffects;
 import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.Entity;
@@ -27,8 +28,10 @@ public abstract class PlayerEntityMixin extends LivingEntity {
 
     @Inject(at = @At("HEAD"), method = "attack")
     public void attackMixin(Entity target, CallbackInfo info) {
-        if (target instanceof LivingEntity living && (this.getMainHandStack().isIn(ModTags.Items.MACUAHUITL)) && this.getAttackCooldownProgress(0f) > 0.8f) {
-            living.addStatusEffect(new StatusEffectInstance(ModEffects.APPLY_BLEEDING, 60, 0), this);
-        }
+        if (this.getWorld().isClient) return;
+        if (!(target instanceof LivingEntity living) || !living.isAttackable()) return;
+        if (!this.getMainHandStack().isIn(ModTags.Items.MACUAHUITL)) return;
+        if (this.getAttackCooldownProgress(0.5f) <= 0.9f) return;
+        BleedStackingEffect.addStacks(living, 1, this);
     }
 }

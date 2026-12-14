@@ -1,5 +1,6 @@
 package net.follis.goldenscarabmod.entity.custom;
 
+import net.follis.goldenscarabmod.effect.BleedStackingEffect;
 import net.follis.goldenscarabmod.effect.ModEffects;
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.item.ModItems;
@@ -287,7 +288,7 @@ public class GoldenChakramProjectileEntity extends ProjectileEntity {
 
             // One stack of bleeding per hit, applied the same way as in your bamboo trap.
             if (target instanceof LivingEntity living) {
-                living.addStatusEffect(new StatusEffectInstance(ModEffects.APPLY_BLEEDING, 1, 0), getOwner());
+                BleedStackingEffect.addStacks(living, 1, getOwner());
             }
 
             getWorld().playSound(null, target.getX(), target.getY(), target.getZ(),

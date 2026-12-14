@@ -52,8 +52,7 @@ public abstract class AbstractEntityJarItem extends Item {
             StatusEffects.TRIAL_OMEN.value(),
             StatusEffects.BAD_OMEN.value(),
             StatusEffects.LUCK.value(),
-            StatusEffects.UNLUCK.value(),
-            ModEffects.APPLY_BLEEDING.value()
+            StatusEffects.UNLUCK.value()
     );
     public AbstractEntityJarItem(Settings settings) {
         super(settings);

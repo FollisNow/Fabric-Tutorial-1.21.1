@@ -1,5 +1,6 @@
 package net.follis.goldenscarabmod.entity.custom;
 
+import net.follis.goldenscarabmod.effect.BleedStackingEffect;
 import net.follis.goldenscarabmod.effect.ModEffects;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.minecraft.block.Block;
@@ -31,7 +32,6 @@ public class BambooTrapEntity extends MobEntity {
     public final AnimationState openState = new AnimationState();
     public final AnimationState closedState = new AnimationState();
     private static final TrackedData<Boolean> IS_CLOSED = DataTracker.registerData(BambooTrapEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private final StatusEffectInstance effect = new StatusEffectInstance(ModEffects.APPLY_BLEEDING, 1, 0); // 200 ticks, amplifier 0
     private long lastHitTime;
     private static final Predicate<Entity> BAMBOO_TRAP_PREDICATE;
 
@@ -161,7 +161,7 @@ public class BambooTrapEntity extends MobEntity {
 
         if (!nearbyEntities.isEmpty()) {
             for (LivingEntity entity : nearbyEntities) {
-                entity.addStatusEffect(effect);
+                BleedStackingEffect.addStacks(entity, 1, this);
             }
             this.breakItem();
         }
