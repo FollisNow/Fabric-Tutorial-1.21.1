@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-12T23:24:11.4600768	Golden Scarab Mod/Tags for minecraft:block
+// 1.21.1	2026-12-15T18:31:46.372306	Golden Scarab Mod/Tags for minecraft:block
 5e63f51a28f612e28feb78f208daf274c3b8d6a8 data\minecraft\tags\block\logs_that_burn.json
 a249c46329a41538f49a564e1f14338aaf1be5a0 data\goldenscarabmod\tags\block\needs_golden_tool.json
 d8189ffdb5e057fb9e6f87af92f08c943efef035 data\minecraft\tags\block\needs_diamond_tool.json
@@ -10,6 +10,6 @@ d8189ffdb5e057fb9e6f87af92f08c943efef035 data\minecraft\tags\block\needs_diamond
 74cd2ef40c9cbcf355221b0821fc90209f530858 data\minecraft\tags\block\small_flowers.json
 138015311b312e9ef9e4d4ec482b7f54f73de937 data\minecraft\tags\block\needs_iron_tool.json
 1ffd28491547ab4eae5cf042c672f2db874ad392 data\goldenscarabmod\tags\block\folly_flowers.json
-b12d08f01e0a610094cbc7fa918d3eb54904bba9 data\minecraft\tags\block\mineable\pickaxe.json
+bb0a25f69f58d2ce263d46e547414ba61ebd77ff data\minecraft\tags\block\mineable\pickaxe.json
 f3ab3397c06f48e235e362721e5bd47fe8bbadfc data\minecraft\tags\block\walls.json
 18e52d9ee7d2ec4ee233bdc07bac1f1bd269ea82 data\minecraft\tags\block\combination_step_sound_blocks.json

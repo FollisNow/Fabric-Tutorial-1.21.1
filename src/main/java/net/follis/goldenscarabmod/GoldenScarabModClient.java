@@ -9,10 +9,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.block.entity.ModBlockEntities;
 import net.follis.goldenscarabmod.block.entity.renderer.AntColonyBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.GoldenHotelBlockEntityRenderer;
+import net.follis.goldenscarabmod.block.entity.renderer.GoldPressBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.GoldenPedestalBlockEntityRenderer;
 import net.follis.goldenscarabmod.block.entity.renderer.TrappedSkullBlockEntityRenderer;
 import net.follis.goldenscarabmod.client.FireWaveClient;
@@ -21,6 +23,8 @@ import net.follis.goldenscarabmod.client.MesmerizeClientState;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.entity.client.*;
+import net.follis.goldenscarabmod.entity.servant.ServantParticleEmitter;
+import net.follis.goldenscarabmod.entity.servant.ServantShapeLoader;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.follis.goldenscarabmod.item.custom.CaddisflyCocoonItem;
 import net.follis.goldenscarabmod.item.render.*;
@@ -29,6 +33,7 @@ import net.follis.goldenscarabmod.network.MesmerizePayload;
 import net.follis.goldenscarabmod.particle.*;
 import net.follis.goldenscarabmod.screen.ModScreenHandlers;
 import net.follis.goldenscarabmod.screen.custom.GoldenHotelScreen;
+import net.follis.goldenscarabmod.screen.custom.GoldPressScreen;
 import net.follis.goldenscarabmod.screen.custom.GrowthChamberScreen;
 import net.follis.goldenscarabmod.screen.custom.GoldenPedestalScreen;
 import net.follis.goldenscarabmod.util.BugRegistry;
@@ -37,6 +42,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.item.Item;
+import net.minecraft.resource.ResourceType;
 
 public class GoldenScarabModClient implements ClientModInitializer {
     @Override
@@ -136,6 +142,13 @@ public class GoldenScarabModClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(GoldStatueModel.GOLD_STATUE, GoldStatueModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GOLD_STATUE, GoldStatueRenderer::new);
 
+        EntityModelLayerRegistry.registerModelLayer(GoldenServantModel.GOLDEN_SERVANT, GoldenServantModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(GoldenServantModel.GOLDEN_SERVANT_FEATURES, GoldenServantModel::getFeaturesModelData);
+        ServantParticleEmitter.register();
+        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new ServantShapeLoader());
+        EntityRendererRegistry.register(ModEntities.GOLDEN_SERVANT, GoldenServantRenderer::new);
+
+
         EntityModelLayerRegistry.registerModelLayer(KingInYellowModel.KING_IN_YELLOW, KingInYellowModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.KING_IN_YELLOW, KingInYellowRenderer::new);
 
@@ -160,6 +173,9 @@ public class GoldenScarabModClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.GROUND_SWORD, GroundSwordRenderer::new);
         EntityRendererRegistry.register(ModEntities.GOLDEN_SWARM, GoldenSwarmRenderer::new);
 
+        EntityRendererRegistry.register(ModEntities.WALL_SHADOW, ShadowRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FLOOR_SHADOW, ShadowRenderer::new);
+
         EntityRendererRegistry.register(ModEntities.SHAPE, ShapeRenderer::new);
         ShapeRenderer.initWorldRenderer();
         BlockRenderLayerMap.INSTANCE.putBlock(LiquidRegistry.INK, RenderLayer.getCutout());
@@ -179,6 +195,9 @@ public class GoldenScarabModClient implements ClientModInitializer {
 
         BlockEntityRendererFactories.register(ModBlockEntities.GOLDEN_HOTEL_BE, GoldenHotelBlockEntityRenderer::new);
         HandledScreens.register(ModScreenHandlers.GOLDEN_HOTEL_SCREEN_HANDLER, GoldenHotelScreen::new);
+
+        BlockEntityRendererFactories.register(ModBlockEntities.GOLD_PRESS_BE, GoldPressBlockEntityRenderer::new);
+        HandledScreens.register(ModScreenHandlers.GOLD_PRESS_SCREEN_HANDLER, GoldPressScreen::new);
 
         BlockEntityRendererFactories.register(ModBlockEntities.TRAPPED_SKULL_BE, TrappedSkullBlockEntityRenderer::new);
 

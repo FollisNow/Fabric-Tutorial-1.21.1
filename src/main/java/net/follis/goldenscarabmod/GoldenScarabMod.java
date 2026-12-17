@@ -28,6 +28,7 @@ import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.entity.colony.AntHarvestRules;
 import net.follis.goldenscarabmod.entity.custom.*;
 import net.follis.goldenscarabmod.entity.flies.FlySwarmManager;
+import net.follis.goldenscarabmod.entity.servant.ServantCommon;
 import net.follis.goldenscarabmod.entity.surface.SurfaceCrawl;
 import net.follis.goldenscarabmod.entity.surface.SurfaceNavigation;
 import net.follis.goldenscarabmod.item.ModItemGroups;
@@ -209,10 +210,15 @@ public class GoldenScarabMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_BREEDER, GoldBreederEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_STALKER, GoldStalkerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLD_STATUE, GoldStatueEntity.createStatueAttributes());
+		ServantCommon.ServantRegistries.register();
+		FabricDefaultAttributeRegistry.register(ModEntities.GOLDEN_SERVANT, GoldenServantEntity.createAttributes());
 
 		FabricDefaultAttributeRegistry.register(ModEntities.GOLDEN_SWARM, GoldenSwarmEntity.createGoldenSwarmAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.KING_IN_YELLOW, KingInYellowEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.DOMINION, DominionEntity.createAttributes());
+
+		FabricDefaultAttributeRegistry.register(ModEntities.WALL_SHADOW, WallShadowEntity.createWallShadowAttributes());
+		FabricDefaultAttributeRegistry.register(ModEntities.FLOOR_SHADOW, FloorShadowEntity.createFloorShadowAttributes());
 
 		TradeOfferHelper.registerVillagerOffers(VillagerProfession.FARMER, 1, factories -> {
 			factories.add((entity, random) -> new TradeOffer(
