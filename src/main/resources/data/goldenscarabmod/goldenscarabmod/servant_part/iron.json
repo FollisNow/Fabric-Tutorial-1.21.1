@@ -1,0 +1,9 @@
+{
+  "slot": "material",
+  "tint": "#D8D8D8",
+  "traits": ["armored", "heavy", "fireproof"],
+  "stats": { "max_health": 6, "armor": 3, "attack_damage": 3, "speed": -0.02, "carry": 6 },
+  "recipe": [
+    { "item": "minecraft:iron_ingot", "count": 8 },
+    { "item": "minecraft:gold_ingot", "count": 1 }
+  ]}

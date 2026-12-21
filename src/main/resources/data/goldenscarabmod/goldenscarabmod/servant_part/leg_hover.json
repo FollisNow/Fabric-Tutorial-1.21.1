@@ -1,0 +1,10 @@
+{
+  "slot": "legs",
+  "shape": "goldenscarabmod:leg_hover",
+  "traits": ["flyer", "light"],
+  "stats": { "max_health": -2, "armor": 0, "attack_damage": 0, "speed": 0.03, "carry": 0 },
+  "recipe": [
+    { "item": "minecraft:blaze_powder", "count": 4 },
+    { "item": "minecraft:iron_ingot", "count": 4 }
+  ]
+}

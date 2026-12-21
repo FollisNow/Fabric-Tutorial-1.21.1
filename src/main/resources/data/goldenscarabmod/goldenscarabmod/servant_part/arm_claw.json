@@ -1,0 +1,10 @@
+{
+  "slot": "arms",
+  "shape": "goldenscarabmod:arm_claw",
+  "traits": ["fighter", "hauler"],
+  "stats": { "max_health": 0, "armor": 0, "attack_damage": 1, "speed": 0, "carry": 1 },
+  "recipe": [
+    { "item": "minecraft:flint", "count": 2 },
+    { "item": "minecraft:iron_ingot", "count": 2 }
+  ]
+}

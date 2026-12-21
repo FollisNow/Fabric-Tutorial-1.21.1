@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
+import net.follis.goldenscarabmod.decree.DecreeTypes;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -235,8 +236,13 @@ public class ModItemGroups {
                         entries.add(ModBlocks.GOLDEN_PEDESTAL);
                         entries.add(ModBlocks.GOLDEN_HOTEL);
                         entries.add(ModBlocks.GOLD_REPULSOR);
+                        entries.add(ModBlocks.GOLD_PRESS);
                         entries.add(ModBlocks.JAW_TRAP_BLOCK);
                         entries.add(ModBlocks.CROWN_BLOCK);
+                        entries.add(ModBlocks.SPECIMEN_JAR);
+
+                        //King's Decrees
+                        DecreeTypes.all().forEach(type -> entries.add(type.item()));
 
                         //INFESTED GOLD
                         entries.add(ModBlocks.INFESTED_GOLDEN_BRICKS);
@@ -273,6 +279,7 @@ public class ModItemGroups {
                         entries.add(ModBlocks.GOLD_ROSE_BUSH);
 
                         entries.add(ModBlocks.CHAIR);
+                        entries.add(ModBlocks.RITUAL_DRUM);
                         entries.add(ModBlocks.GROWTH_CHAMBER);
                         entries.add(ModBlocks.AMETHYST_BEE_HIVE);
                         entries.add(ModBlocks.ANT_COLONY_STUMP);

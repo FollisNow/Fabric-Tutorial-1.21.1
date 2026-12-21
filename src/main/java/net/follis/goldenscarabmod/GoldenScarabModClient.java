@@ -12,11 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.block.entity.ModBlockEntities;
-import net.follis.goldenscarabmod.block.entity.renderer.AntColonyBlockEntityRenderer;
-import net.follis.goldenscarabmod.block.entity.renderer.GoldenHotelBlockEntityRenderer;
-import net.follis.goldenscarabmod.block.entity.renderer.GoldPressBlockEntityRenderer;
-import net.follis.goldenscarabmod.block.entity.renderer.GoldenPedestalBlockEntityRenderer;
-import net.follis.goldenscarabmod.block.entity.renderer.TrappedSkullBlockEntityRenderer;
+import net.follis.goldenscarabmod.block.entity.renderer.*;
 import net.follis.goldenscarabmod.client.FireWaveClient;
 import net.follis.goldenscarabmod.client.FlashOverlay;
 import net.follis.goldenscarabmod.client.MesmerizeClientState;
@@ -32,6 +28,7 @@ import net.follis.goldenscarabmod.liquid.LiquidRegistry;
 import net.follis.goldenscarabmod.network.MesmerizePayload;
 import net.follis.goldenscarabmod.particle.*;
 import net.follis.goldenscarabmod.screen.ModScreenHandlers;
+import net.follis.goldenscarabmod.screen.custom.DecreeScreen;
 import net.follis.goldenscarabmod.screen.custom.GoldenHotelScreen;
 import net.follis.goldenscarabmod.screen.custom.GoldPressScreen;
 import net.follis.goldenscarabmod.screen.custom.GrowthChamberScreen;
@@ -148,7 +145,6 @@ public class GoldenScarabModClient implements ClientModInitializer {
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new ServantShapeLoader());
         EntityRendererRegistry.register(ModEntities.GOLDEN_SERVANT, GoldenServantRenderer::new);
 
-
         EntityModelLayerRegistry.registerModelLayer(KingInYellowModel.KING_IN_YELLOW, KingInYellowModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.KING_IN_YELLOW, KingInYellowRenderer::new);
 
@@ -199,9 +195,16 @@ public class GoldenScarabModClient implements ClientModInitializer {
         BlockEntityRendererFactories.register(ModBlockEntities.GOLD_PRESS_BE, GoldPressBlockEntityRenderer::new);
         HandledScreens.register(ModScreenHandlers.GOLD_PRESS_SCREEN_HANDLER, GoldPressScreen::new);
 
+        BlockEntityRendererFactories.register(ModBlockEntities.SPECIMEN_JAR_BE,
+                context -> new SpecimenJarBlockEntityRenderer());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPECIMEN_JAR, RenderLayer.getTranslucent());
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.SPECIMEN_JAR, new SpecimenJarItemRenderer());
+
         BlockEntityRendererFactories.register(ModBlockEntities.TRAPPED_SKULL_BE, TrappedSkullBlockEntityRenderer::new);
 
         HandledScreens.register(ModScreenHandlers.GROWTH_CHAMBER_SCREEN_HANDLER, GrowthChamberScreen::new);
+
+        HandledScreens.register(ModScreenHandlers.DECREE_SCREEN_HANDLER, DecreeScreen::new);
 
         BlockEntityRendererFactories.register(ModBlockEntities.ANT_COLONY_BE, AntColonyBlockEntityRenderer::new);
 

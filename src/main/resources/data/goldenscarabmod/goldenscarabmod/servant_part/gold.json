@@ -1,0 +1,8 @@
+{
+  "slot": "material",
+  "tint": "#F5C93C",
+  "traits": ["conductive", "heavy"],
+  "stats": { "max_health": 10, "armor": 0, "attack_damage": 0, "speed": 0.02, "carry": 2 },
+  "recipe": [
+    { "item": "minecraft:gold_ingot", "count": 9 }
+  ]}

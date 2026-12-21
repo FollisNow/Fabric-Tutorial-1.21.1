@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.entity.custom.AntEntity;
 import net.follis.goldenscarabmod.entity.custom.AntVariant;
+import net.follis.goldenscarabmod.entity.surface.SurfaceRenderHelper;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;

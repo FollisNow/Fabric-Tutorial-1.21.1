@@ -1,0 +1,10 @@
+{
+  "slot": "material",
+  "tint": "B75A40",
+  "traits": ["light", "brittle", "fireproof"],
+  "stats": { "max_health": 2, "armor": 0, "attack_damage": -1, "speed": 0.05, "carry": 0 },
+  "recipe": [
+    { "item": "minecraft:clay_ball", "count": 8 },
+    { "item": "minecraft:gold_ingot", "count": 1 }
+  ]
+}

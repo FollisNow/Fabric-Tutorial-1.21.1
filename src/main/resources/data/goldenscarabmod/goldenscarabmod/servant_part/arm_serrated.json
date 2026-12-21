@@ -1,0 +1,9 @@
+{
+  "slot": "arms",
+  "shape": "goldenscarabmod:arm_serrated",
+  "traits": ["fighter", "brutal", "clumsy", "reaper"],
+  "stats": { "max_health": 0, "armor": 0, "attack_damage": 3, "speed": -0.01, "carry": 0 },
+  "recipe": [
+    { "item": "minecraft:iron_ingot", "count": 4 }
+  ]
+}

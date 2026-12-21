@@ -9,6 +9,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
 public class ModEntities {
+
+    // BUGS
     public static final EntityType<MantisEntity> MANTIS = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "mantis"),
             EntityType.Builder.create(MantisEntity::new, SpawnGroup.CREATURE)
@@ -96,7 +98,13 @@ public class ModEntities {
             EntityType.Builder.create(GoldStatueEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.5f, 2f).build());
 
+    public static final EntityType<GoldenServantEntity> GOLDEN_SERVANT = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "golden_servant"),
+            EntityType.Builder.create(GoldenServantEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6f, 1.25f).build());   // adjust to your model's height
 
+
+    // BOSSES
     public static final EntityType<GoldenSwarmEntity> GOLDEN_SWARM = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "golden_swarm"),
             EntityType.Builder.create(GoldenSwarmEntity::new, SpawnGroup.CREATURE)
@@ -115,6 +123,8 @@ public class ModEntities {
             EntityType.Builder.create(DominionEntity::new, SpawnGroup.CREATURE)
                     .dimensions(3f, 3.5f).build());
 
+
+    // UTILS
     public static final EntityType<ShapeEntity> SHAPE = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "shape"),
             EntityType.Builder.create(ShapeEntity::new, SpawnGroup.MISC)
@@ -122,11 +132,6 @@ public class ModEntities {
                     .maxTrackingRange(16)        // chunks: ~256 blocks, so long flights stay visible
                     .trackingTickInterval(1)
                     .build());
-
-    public static final EntityType<TomahawkProjectileEntity> TOMAHAWK = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(GoldenScarabMod.MOD_ID, "tomahawk"),
-            EntityType.Builder.<TomahawkProjectileEntity>create(TomahawkProjectileEntity::new, SpawnGroup.MISC)
-                    .dimensions(0.5f, 1.15f).build());
 
     public static final EntityType<FlyingSwordEntity> FLYING_SWORD = Registry.register(
             Registries.ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "flying_sword"),
@@ -145,6 +150,24 @@ public class ModEntities {
                     .trackingTickInterval(20)
                     .disableSaving()
                     .build("ground_sword"));
+
+    public static final EntityType<WallShadowEntity> WALL_SHADOW = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "wall_shadow"),
+            EntityType.Builder.create(WallShadowEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8f, 1.8f).maxTrackingRange(10).trackingTickInterval(1)
+                    .makeFireImmune().build());
+
+    public static final EntityType<FloorShadowEntity> FLOOR_SHADOW = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "floor_shadow"),
+            EntityType.Builder.create(FloorShadowEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8f, 1.8f).maxTrackingRange(10).trackingTickInterval(1)
+                    .makeFireImmune().build());
+
+    // ITEMS
+    public static final EntityType<TomahawkProjectileEntity> TOMAHAWK = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(GoldenScarabMod.MOD_ID, "tomahawk"),
+            EntityType.Builder.<TomahawkProjectileEntity>create(TomahawkProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.5f, 1.15f).build());
 
     public static final EntityType<BambooTrapEntity> BAMBOO_TRAP = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "bamboo_trap"),

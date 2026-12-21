@@ -3,6 +3,9 @@ package net.follis.goldenscarabmod.block;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.follis.goldenscarabmod.GoldenScarabMod;
 import net.follis.goldenscarabmod.block.custom.*;
+import net.follis.goldenscarabmod.decree.DecreeType;
+import net.follis.goldenscarabmod.decree.DecreeTypes;
+import net.follis.goldenscarabmod.item.custom.DecreeItem;
 import net.follis.goldenscarabmod.sound.ModSounds;
 import net.follis.goldenscarabmod.world.tree.ModSaplingGenerators;
 import net.minecraft.block.*;
@@ -19,6 +22,9 @@ import net.minecraft.util.ColorCode;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ModBlocks {
     public static final Block PINK_GARNET_BLOCK = registerBlock("pink_garnet_block",
@@ -349,7 +355,7 @@ public class ModBlocks {
     public static final Block POTTED_FOLLY_AMARANTHUS = registerBlockWithoutBlockItem("potted_folly_amaranthus",
             new FlowerPotBlock(FOLLY_AMARANTHUS, AbstractBlock.Settings.copy(Blocks.POTTED_ALLIUM).nonOpaque()));
 
-    // Gold furnitures
+    // Furnitures
     public static final Block CHAIR = registerBlock("chair",
             new ChairBlock(AbstractBlock.Settings.create().nonOpaque()));
 
@@ -358,6 +364,17 @@ public class ModBlocks {
 
     public static final Block GOLDEN_HOTEL = registerBlock("golden_hotel",
             new GoldenHotelBlock(AbstractBlock.Settings.create().nonOpaque().strength(3f).requiresTool()));
+
+    public static final Block GOLD_PRESS = registerBlock("gold_press",
+            new GoldPressBlock(AbstractBlock.Settings.create().nonOpaque().strength(3f).requiresTool()));
+
+    public static final Block RITUAL_DRUM = registerBlock("ritual_drum",
+            new RitualDrumBlock(AbstractBlock.Settings.create().strength(2.0f).sounds(BlockSoundGroup.WOOD)));
+
+    public static final Block SPECIMEN_JAR = Registry.register(Registries.BLOCK,
+            Identifier.of(GoldenScarabMod.MOD_ID, "specimen_jar"),
+            new SpecimenJarBlock(AbstractBlock.Settings.create()
+                    .strength(0.3f).sounds(BlockSoundGroup.GLASS).nonOpaque()));
 
     //Colonies
     public static final Block ANT_COLONY_STUMP = registerBlock("ant_colony_stump",
@@ -402,6 +419,23 @@ public class ModBlocks {
             new CrownBlock(AbstractBlock.Settings.copy(Blocks.STONE).strength(-1.0F, 3600000.0F).dropsNothing().allowsSpawning(Blocks::never)));
 
 // creeper and dragon follow the same pattern
+
+    // KING'S DECREES: one flat plate block and one item per DecreeType (see DecreeTypes). The ids are decree_<type id>.
+    public static final List<Block> DECREE_BLOCKS = registerDecreeBlocks();
+
+    private static List<Block> registerDecreeBlocks() {
+        List<Block> blocks = new ArrayList<>();
+        for (DecreeType type : DecreeTypes.all()) {
+            Identifier id = Identifier.of(GoldenScarabMod.MOD_ID, "decree_" + type.id());
+            Block block = Registry.register(Registries.BLOCK, id, new DecreeBlock(AbstractBlock.Settings.create()
+                    .noCollision().nonOpaque().strength(0.5F).sounds(BlockSoundGroup.METAL)
+                    .pistonBehavior(PistonBehavior.DESTROY), type));
+            Item item = Registry.register(Registries.ITEM, id, new DecreeItem(block, new Item.Settings(), type));
+            type.bind(block, item);
+            blocks.add(block);
+        }
+        return List.copyOf(blocks);
+    }
 
     private static Block registerBlockWithoutBlockItem(String name, Block block) {
         return Registry.register(Registries.BLOCK, Identifier.of(GoldenScarabMod.MOD_ID, name), block);

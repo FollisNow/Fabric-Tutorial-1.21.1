@@ -1,0 +1,80 @@
+{
+  "slot": "legs",
+  "mirrored": false,
+  "texture_size": [
+    32,
+    32
+  ],
+  "animation": {
+    "type": "none"
+  },
+  "particles": [
+    {
+      "type": "minecraft:flame",
+      "offset": [
+        0,
+        21,
+        0
+      ],
+      "spread": [
+        1.5,
+        0,
+        1.2
+      ],
+      "velocity": [
+        0,
+        -0.02,
+        0
+      ],
+      "rate": 2
+    },
+    {
+      "type": "minecraft:electric_spark",
+      "offset": [
+        0,
+        21,
+        0
+      ],
+      "spread": [
+        2,
+        0,
+        1.5
+      ],
+      "velocity": [
+        0,
+        -0.08,
+        0
+      ],
+      "rate": 0.3
+    }
+  ],
+  "bones": [
+    {
+      "name": "legs_hover",
+      "pivot": [
+        0,
+        17.25,
+        0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            0
+          ],
+          "offset": [
+            -2.5,
+            0.5,
+            -2
+          ],
+          "size": [
+            5,
+            2,
+            4
+          ],
+          "inflate": 0.002
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "slot": "material",
+  "tint": "#A0794A",
+  "traits": ["light", "compostable", "soundproof"],
+  "stats": { "max_health": 4, "armor": 0, "attack_damage": 0, "speed": 0.03, "carry": 2 },
+  "recipe": [
+    { "item": "minecraft:oak_planks", "count": 8 },
+    { "item": "minecraft:gold_ingot", "count": 1 }
+  ]
+}

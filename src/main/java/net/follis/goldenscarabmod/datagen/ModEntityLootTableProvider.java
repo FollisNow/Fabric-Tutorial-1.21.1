@@ -42,6 +42,7 @@ public class ModEntityLootTableProvider extends SimpleFabricLootTableProvider {
             ModEntities.GOLD_BREEDER,
             ModEntities.GOLD_STALKER,
             ModEntities.GOLD_STATUE,
+            ModEntities.GOLDEN_SERVANT,
             // Bosses
             ModEntities.GOLDEN_SWARM,
             ModEntities.KING_IN_YELLOW,

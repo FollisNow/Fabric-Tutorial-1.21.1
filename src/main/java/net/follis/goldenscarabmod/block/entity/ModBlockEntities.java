@@ -31,6 +31,10 @@ public class ModBlockEntities {
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "gold_repulsor_be"),
                     BlockEntityType.Builder.create(GoldRepulsorBlockEntity::new, ModBlocks.GOLD_REPULSOR).build(null));
 
+    public static final BlockEntityType<GoldPressBlockEntity> GOLD_PRESS_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "gold_press_be"),
+                    BlockEntityType.Builder.create(GoldPressBlockEntity::new, ModBlocks.GOLD_PRESS).build(null));
+
     public static final BlockEntityType<TrappedSkullBlockEntity> TRAPPED_SKULL_BE = Registry.register(
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(GoldenScarabMod.MOD_ID, "trapped_skull"),
@@ -47,6 +51,14 @@ public class ModBlockEntities {
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "growth_chamber_be"),
                     BlockEntityType.Builder.create(GrowthChamberBlockEntity::new, ModBlocks.GROWTH_CHAMBER).build(null));
 
+    public static final BlockEntityType<RitualDrumBlockEntity> RITUAL_DRUM_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "ritual_drum_be"),
+                    BlockEntityType.Builder.create(RitualDrumBlockEntity::new, ModBlocks.RITUAL_DRUM).build(null));
+
+    public static final BlockEntityType<SpecimenJarBlockEntity> SPECIMEN_JAR_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE,
+                    Identifier.of(GoldenScarabMod.MOD_ID, "specimen_jar_be"),
+                    BlockEntityType.Builder.create(SpecimenJarBlockEntity::new, ModBlocks.SPECIMEN_JAR).build());
 
     public static final BlockEntityType<AmethystBeeHiveBlockEntity> AMETHYST_BEE_HIVE_BE =
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "amethyst_bee_hive_be"),
@@ -56,6 +68,11 @@ public class ModBlockEntities {
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "ant_colony_be"),
                     BlockEntityType.Builder.create(AntColonyBlockEntity::new,
                             ModBlocks.ANT_COLONY_STUMP, ModBlocks.ANT_COLONY_GOLDEN_STUMP).build(null));
+
+    // The decree plates share one block entity type; the id stays "decree_be" so saved worlds keep loading.
+    public static final BlockEntityType<DecreeBlockEntity> DECREE_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "decree_be"),
+                    BlockEntityType.Builder.create(DecreeBlockEntity::new, ModBlocks.DECREE_BLOCKS.toArray(new Block[0])).build(null));
 
     public static void registerBlockEntities() {
         LOGGER.info("Registering Block Entities for " + GoldenScarabMod.MOD_ID);

@@ -1,0 +1,42 @@
+{
+  "slot": "legs",
+  "mirrored": true,
+  "texture_size": [
+    16,
+    16
+  ],
+  "animation": {
+    "type": "biped",
+    "right": "right_leg"
+  },
+  "particles": [],
+  "bones": [
+    {
+      "name": "right_leg",
+      "pivot": [
+        0,
+        17.25,
+        0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            0
+          ],
+          "offset": [
+            -2.5,
+            0,
+            -1
+          ],
+          "size": [
+            2,
+            7,
+            2
+          ],
+          "inflate": 0.002
+        }
+      ]
+    }
+  ]
+}

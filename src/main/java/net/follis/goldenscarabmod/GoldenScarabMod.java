@@ -20,6 +20,7 @@ import net.follis.goldenscarabmod.component.ModAttachments;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.datagen.ModDispenserBehaviourProvider;
 import net.follis.goldenscarabmod.component.ModPointOfInterestTypes;
+import net.follis.goldenscarabmod.decree.DecreeUtil.DecreeIndex;
 import net.follis.goldenscarabmod.effect.ModEffects;
 import net.follis.goldenscarabmod.effect.VenomEffects;
 import net.follis.goldenscarabmod.effect.VenomEvents;
@@ -71,7 +72,7 @@ import org.slf4j.LoggerFactory;
 // Very important comment
 public class GoldenScarabMod implements ModInitializer {
 	public static final String MOD_ID = "goldenscarabmod";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
@@ -120,6 +121,8 @@ public class GoldenScarabMod implements ModInitializer {
 		SwordStarPattern.register();
 		LiquidRegistry.register();
 
+		DecreeIndex.register();
+
 		PayloadTypeRegistry.playS2C().register(MesmerizePayload.ID, MesmerizePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FlashPayload.ID, FlashPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FireWavePayload.ID, FireWavePayload.CODEC);
@@ -143,8 +146,8 @@ public class GoldenScarabMod implements ModInitializer {
 				}
 				return ActionResult.PASS;
 			}
-            return ActionResult.PASS;
-        });
+			return ActionResult.PASS;
+		});
 		PlayerBlockBreakEvents.BEFORE.register(new HammerUsageEvent());
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
 			if (entity instanceof LocustEntity && damageSource.getAttacker() instanceof PlayerEntity player) {

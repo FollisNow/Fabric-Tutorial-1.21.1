@@ -7,6 +7,7 @@ import net.follis.goldenscarabmod.block.custom.CauliflowerCropBlock;
 import net.follis.goldenscarabmod.block.custom.GoldPileBlock;
 import net.follis.goldenscarabmod.block.custom.GoldenCaratCropBlock;
 import net.follis.goldenscarabmod.block.custom.HoneyBerryBushBlock;
+import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -25,6 +26,7 @@ import net.minecraft.loot.entry.AlternativeEntry;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.entry.LeafEntry;
 import net.minecraft.loot.function.ApplyBonusLootFunction;
+import net.minecraft.loot.function.CopyComponentsLootFunction;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
@@ -50,7 +52,17 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.GOLDEN_PEDESTAL);
         addDrop(ModBlocks.GOLDEN_HOTEL);
         addDrop(ModBlocks.GOLD_REPULSOR);
+        addDrop(ModBlocks.GOLD_PRESS);
+        addDrop(ModBlocks.RITUAL_DRUM);
         addDrop(ModBlocks.JAW_TRAP_BLOCK);
+
+        addDrop(ModBlocks.SPECIMEN_JAR, block -> LootTable.builder().pool(
+                addSurvivesExplosionCondition(block, LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(block).apply(
+                                CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
+                                        .include(ModDataComponentTypes.CAPTURED_BUG)
+                                        .include(ModDataComponentTypes.COCOON))))));
 
         addDrop(ModBlocks.GROWTH_CHAMBER);
         addDrop(ModBlocks.AMETHYST_BEE_HIVE);

@@ -221,6 +221,9 @@ public class ModItems {
     public static final Item GENERIC_ARTHROPOD_FIGURINE = registerItem("generic_arthropod_figurine",
             new BugItem(bugSettings("minecraft:spider", 0)));
 
+    public static final Item SPECIMEN_JAR = registerItem("specimen_jar",
+            new SpecimenJarItem(ModBlocks.SPECIMEN_JAR, new Item.Settings().maxCount(1)));
+
     public static final Item SPECTRE_STAFF = registerItem("spectre_staff",
             new Item(new Item.Settings().maxCount(1)));
 

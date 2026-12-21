@@ -1,0 +1,10 @@
+{
+  "slot": "legs",
+  "shape": "goldenscarabmod:leg_wheel",
+  "traits": ["wheeled"],
+  "stats": { "max_health": 0, "armor": 0, "attack_damage": 0, "speed": 0.05, "carry": 0 },
+  "recipe": [
+    { "item": "minecraft:stick", "count": 4 },
+    { "item": "minecraft:iron_ingot", "count": 4 }
+  ]
+}

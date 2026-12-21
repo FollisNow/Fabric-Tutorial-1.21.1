@@ -1,6 +1,5 @@
-package net.follis.goldenscarabmod.entity.client;
+package net.follis.goldenscarabmod.entity.surface;
 
-import net.follis.goldenscarabmod.entity.surface.SurfaceClinger;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import org.joml.Quaternionf;

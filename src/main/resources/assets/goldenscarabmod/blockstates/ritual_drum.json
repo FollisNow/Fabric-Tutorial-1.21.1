@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "charged=true":  { "model": "goldenscarabmod:block/ritual_drum" },
+    "charged=false": { "model": "goldenscarabmod:block/ritual_drum" }
+  }
+}

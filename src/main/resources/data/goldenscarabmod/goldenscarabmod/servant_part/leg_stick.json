@@ -1,0 +1,9 @@
+{
+  "slot": "legs",
+  "shape": "goldenscarabmod:leg_stick",
+  "traits": ["clumsy", "light", "immovable"],
+  "stats": { "max_health": 0, "armor": 0, "attack_damage": 0, "speed": -0.04, "carry": 0 },
+  "recipe": [
+    { "item": "minecraft:stick", "count": 1 }
+  ]
+}

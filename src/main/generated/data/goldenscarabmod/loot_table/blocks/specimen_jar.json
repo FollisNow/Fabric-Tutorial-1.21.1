@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "goldenscarabmod:captured_bug",
+                "goldenscarabmod:cocoon"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "goldenscarabmod:specimen_jar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

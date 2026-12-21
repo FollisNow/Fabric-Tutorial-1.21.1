@@ -1,0 +1,9 @@
+{
+  "slot": "material",
+  "tint": "#4A4044",
+  "traits": ["armored", "heavy", "fireproof", "blastproof", "soundproof"],
+  "stats": { "max_health": 14, "armor": 6, "attack_damage": 0, "speed": -0.04, "carry": 8 },
+  "recipe": [
+    { "item": "minecraft:netherite_ingot", "count": 4 },
+    { "item": "minecraft:gold_ingot", "count": 1 }
+  ]}

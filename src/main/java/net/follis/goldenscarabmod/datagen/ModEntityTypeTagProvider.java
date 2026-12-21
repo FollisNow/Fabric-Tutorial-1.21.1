@@ -21,6 +21,7 @@ public class ModEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagPro
 
         getOrCreateTagBuilder(EntityTypeTags.ARTHROPOD)
                 .add(EntityType.BLAZE)
+                .add(EntityType.BREEZE)
                 .add(ModEntities.AMETHYST_BEE)
                 .add(ModEntities.BEETLE)
                 .add(ModEntities.SPIDERLING)
