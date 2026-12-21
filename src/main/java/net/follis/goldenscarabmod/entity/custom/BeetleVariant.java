@@ -8,7 +8,8 @@ public enum BeetleVariant implements IVariant, StringIdentifiable {
     ROSE_CHAFER(1, "Rose Chafer"),
     LADYBUG(2, "Ladybug"),
     BARK(3, "Bark"),
-    RHINOCEROS(4, "Rhinoceros");
+    RHINOCEROS(4, "Rhinoceros"),
+    WEEVIL(5, "Weevil");
 
     private final int id;
     private final String name; // Associated name

@@ -26,6 +26,8 @@ public class BeetleRenderer extends MobEntityRenderer<BeetleEntity, BeetleModel<
                         Identifier.of(GoldenScarabMod.MOD_ID, "textures/entity/beetle/beetle_bark.png"));
                 map.put(BeetleVariant.RHINOCEROS,
                         Identifier.of(GoldenScarabMod.MOD_ID, "textures/entity/beetle/beetle_rhinoceros.png"));
+                map.put(BeetleVariant.WEEVIL,
+                        Identifier.of(GoldenScarabMod.MOD_ID, "textures/entity/beetle/beetle_weevil.png"));
             });
 
     public BeetleRenderer(EntityRendererFactory.Context context) {

@@ -28,7 +28,8 @@ public interface IBugVariants {
             TextColor.fromRgb(0x55FF55),
             TextColor.fromRgb(0xFF5555),
             TextColor.fromRgb(0x8A4A09),
-            TextColor.fromRgb(0x301208)
+            TextColor.fromRgb(0x301208),
+            TextColor.fromRgb(0xffb73e)
     );
 
     List<TextColor> LocustColors = List.of(
