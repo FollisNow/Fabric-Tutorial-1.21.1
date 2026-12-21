@@ -376,6 +376,11 @@ public class ModBlocks {
             new SpecimenJarBlock(AbstractBlock.Settings.create()
                     .strength(0.3f).sounds(BlockSoundGroup.GLASS).nonOpaque()));
 
+    public static final Block BUG_EGG = Registry.register(Registries.BLOCK,
+            Identifier.of(GoldenScarabMod.MOD_ID, "bug_egg"),
+            new BugEggBlock(AbstractBlock.Settings.create()
+                    .strength(0.3f).sounds(BlockSoundGroup.SLIME).nonOpaque().noCollision()));
+
     //Colonies
     public static final Block ANT_COLONY_STUMP = registerBlock("ant_colony_stump",
             new AntColonyBlock(AntColonyType.STUMP, AbstractBlock.Settings.create().nonOpaque().strength(3f).requiresTool()));

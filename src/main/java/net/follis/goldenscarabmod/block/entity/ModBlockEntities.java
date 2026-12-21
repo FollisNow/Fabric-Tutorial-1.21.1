@@ -60,6 +60,11 @@ public class ModBlockEntities {
                     Identifier.of(GoldenScarabMod.MOD_ID, "specimen_jar_be"),
                     BlockEntityType.Builder.create(SpecimenJarBlockEntity::new, ModBlocks.SPECIMEN_JAR).build());
 
+    public static final BlockEntityType<BugEggBlockEntity> BUG_EGG_BE =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE,
+                    Identifier.of(GoldenScarabMod.MOD_ID, "bug_egg_be"),
+                    BlockEntityType.Builder.create(BugEggBlockEntity::new, ModBlocks.BUG_EGG).build());
+
     public static final BlockEntityType<AmethystBeeHiveBlockEntity> AMETHYST_BEE_HIVE_BE =
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(GoldenScarabMod.MOD_ID, "amethyst_bee_hive_be"),
                     BlockEntityType.Builder.create(AmethystBeeHiveBlockEntity::new, ModBlocks.AMETHYST_BEE_HIVE).build(null));

@@ -2,6 +2,7 @@ package net.follis.goldenscarabmod;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
@@ -22,6 +23,7 @@ import net.follis.goldenscarabmod.entity.client.*;
 import net.follis.goldenscarabmod.entity.servant.ServantParticleEmitter;
 import net.follis.goldenscarabmod.entity.servant.ServantShapeLoader;
 import net.follis.goldenscarabmod.item.ModItems;
+import net.follis.goldenscarabmod.item.custom.BugEggItem;
 import net.follis.goldenscarabmod.item.custom.CaddisflyCocoonItem;
 import net.follis.goldenscarabmod.item.render.*;
 import net.follis.goldenscarabmod.liquid.LiquidRegistry;
@@ -38,7 +40,9 @@ import net.follis.goldenscarabmod.util.ModModelPredicates;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.resource.ResourceType;
 
 public class GoldenScarabModClient implements ClientModInitializer {
@@ -199,6 +203,16 @@ public class GoldenScarabModClient implements ClientModInitializer {
                 context -> new SpecimenJarBlockEntityRenderer());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPECIMEN_JAR, RenderLayer.getTranslucent());
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.SPECIMEN_JAR, new SpecimenJarItemRenderer());
+
+        ModelLoadingPlugin.register(context -> context.addModels(BugEggBlockEntityRenderer.MODEL_IDS));
+        BlockEntityRendererFactories.register(ModBlockEntities.BUG_EGG_BE,
+                context -> new BugEggBlockEntityRenderer());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BUG_EGG, RenderLayer.getCutout());
+        ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
+            EntityType<?> type = BugEggItem.getType(stack);
+            SpawnEggItem egg = type == null ? null : SpawnEggItem.forEntity(type);
+            return egg == null ? -1 : 0xFF000000 | egg.getColor(tintIndex);
+        }, ModItems.BUG_EGG);
 
         BlockEntityRendererFactories.register(ModBlockEntities.TRAPPED_SKULL_BE, TrappedSkullBlockEntityRenderer::new);
 

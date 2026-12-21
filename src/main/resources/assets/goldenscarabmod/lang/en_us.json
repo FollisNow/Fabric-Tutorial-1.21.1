@@ -99,6 +99,8 @@
   "block.goldenscarabmod.specimen_jar": "Specimen Jar",
   "tooltip.goldenscarabmod.specimen_jar.empty": "Empty",
 
+  "block.goldenscarabmod.bug_egg": "Bug Egg",
+
   "item.goldenscarabmod.bamboo_trap": "Bamboo Trap",
   "entity.goldenscarabmod.bamboo_trap": "Bamboo Trap",
   "item.goldenscarabmod.chitin": "Chitin",

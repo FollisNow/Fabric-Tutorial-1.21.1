@@ -148,13 +148,13 @@ public class ModItems {
             new SpawnEggItem(ModEntities.SPIDERLING, 0x4a3321, 0x2f2115, new Item.Settings()));
 
     public static final Item SCORPION_SPAWN_EGG = registerItem("scorpion_spawn_egg",
-            new SpawnEggItem(ModEntities.SCORPION, 0xffffff, 0x000000, new Item.Settings()));
+            new SpawnEggItem(ModEntities.SCORPION, 0xe62222, 0xff8648, new Item.Settings()));
 
     public static final Item MOTH_SPAWN_EGG = registerItem("moth_spawn_egg",
             new SpawnEggItem(ModEntities.MOTH, 0x35210a, 0xffd83e, new Item.Settings()));
 
     public static final Item LOCUST_SPAWN_EGG = registerItem("locust_spawn_egg",
-            new SpawnEggItem(ModEntities.LOCUST, 0x58f0b5, 0x4fd5a3, new Item.Settings()));
+            new SpawnEggItem(ModEntities.LOCUST, 0x84e76b, 0xa5f98d, new Item.Settings()));
 
     public static final Item LARVAE_SPAWN_EGG = registerItem("larvae_spawn_egg",
             new SpawnEggItem(ModEntities.LARVAE, 0xf7c431, 0x855b00, new Item.Settings()));
@@ -163,28 +163,31 @@ public class ModItems {
             new SpawnEggItem(ModEntities.GOLDEN_SILVERFISH, 0xab7f00, 0xfeffbd, new Item.Settings()));
 
     public static final Item AMETHYST_BEE_SPAWN_EGG = registerItem("amethyst_bee_spawn_egg",
-            new SpawnEggItem(ModEntities.AMETHYST_BEE, 0xc844be, 0x97278e, new Item.Settings()));
+            new SpawnEggItem(ModEntities.AMETHYST_BEE, 0xa678f1, 0xfecbe6, new Item.Settings()));
 
     public static final Item BOOKSKITO_SPAWN_EGG = registerItem("bookskito_spawn_egg",
-            new SpawnEggItem(ModEntities.BOOKSKITO, 0xc844be, 0x97278e, new Item.Settings()));
+            new SpawnEggItem(ModEntities.BOOKSKITO, 0x7f4d1c, 0xe5d09e, new Item.Settings()));
 
     public static final Item ANT_SPAWN_EGG = registerItem("ant_spawn_egg",
-            new SpawnEggItem(ModEntities.ANT, 0x4d1a00, 0x97278e, new Item.Settings()));
+            new SpawnEggItem(ModEntities.ANT, 0x6a3a22, 0x4d1a00, new Item.Settings()));
 
     public static final Item GOLD_CARVER_SPAWN_EGG = registerItem("gold_carver_spawn_egg",
-            new SpawnEggItem(ModEntities.GOLD_CARVER, 0xf9bd23, 0x96f923, new Item.Settings()));
+            new SpawnEggItem(ModEntities.GOLD_CARVER, 0xffd83e, 0x96f923, new Item.Settings()));
 
     public static final Item GOLD_PANNER_SPAWN_EGG = registerItem("gold_panner_spawn_egg",
-            new SpawnEggItem(ModEntities.GOLD_PANNER, 0xffec4f, 0x96f923, new Item.Settings()));
+            new SpawnEggItem(ModEntities.GOLD_PANNER, 0xffd83e, 0xffec4f, new Item.Settings()));
 
     public static final Item GOLD_CHANNELER_SPAWN_EGG = registerItem("gold_channeler_spawn_egg",
-            new SpawnEggItem(ModEntities.GOLD_CHANNELER, 0xfeffbd, 0x96f923, new Item.Settings()));
+            new SpawnEggItem(ModEntities.GOLD_CHANNELER, 0xffd83e, 0xfeffbd, new Item.Settings()));
 
     public static final Item GOLD_BREEDER_SPAWN_EGG = registerItem("gold_breeder_spawn_egg",
-            new SpawnEggItem(ModEntities.GOLD_BREEDER, 0xd380d3, 0x96f923, new Item.Settings()));
+            new SpawnEggItem(ModEntities.GOLD_BREEDER, 0xffd83e, 0xd380d3, new Item.Settings()));
 
     public static final Item GOLD_STALKER_SPAWN_EGG = registerItem("gold_stalker_spawn_egg",
-            new SpawnEggItem(ModEntities.GOLD_STALKER, 0xd39632, 0x96f923, new Item.Settings()));
+            new SpawnEggItem(ModEntities.GOLD_STALKER, 0xffd83e, 0xd39632, new Item.Settings()));
+
+    public static final Item GOLD_STATUE_SPAWN_EGG = registerItem("gold_statue_spawn_egg",
+            new SpawnEggItem(ModEntities.GOLD_STATUE, 0xffd83e, 0xfffd90, new Item.Settings()));
 
 
     public static final Item TOMAHAWK = registerItem("tomahawk",
@@ -223,6 +226,9 @@ public class ModItems {
 
     public static final Item SPECIMEN_JAR = registerItem("specimen_jar",
             new SpecimenJarItem(ModBlocks.SPECIMEN_JAR, new Item.Settings().maxCount(1)));
+
+    public static final Item BUG_EGG = registerItem("bug_egg",
+            new BugEggItem(ModBlocks.BUG_EGG, new Item.Settings()));
 
     public static final Item SPECTRE_STAFF = registerItem("spectre_staff",
             new Item(new Item.Settings().maxCount(1)));
