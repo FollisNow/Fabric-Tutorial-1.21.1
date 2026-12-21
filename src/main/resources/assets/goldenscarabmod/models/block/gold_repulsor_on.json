@@ -1,11 +1,10 @@
 {
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
-	"parent": "gold_repulsor",
 	"texture_size": [64, 64],
 	"textures": {
-		"0": "goldenscarabmod:block/gold_repulsor_on",
-		"particle": "goldenscarabmod:block/gold_repulsor_on"
+		"0": "goldenscarabmod:block/gold_repulsor",
+		"particle": "goldenscarabmod:block/gold_repulsor"
 	},
 	"elements": [
 		{
