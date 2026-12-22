@@ -1,6 +1,7 @@
 package net.follis.goldenscarabmod.block.entity.renderer;
 
 import net.follis.goldenscarabmod.GoldenScarabMod;
+import net.follis.goldenscarabmod.block.custom.BugEggBlock;
 import net.follis.goldenscarabmod.block.entity.custom.BugEggBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -14,6 +15,7 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
@@ -30,6 +32,19 @@ public class BugEggBlockEntityRenderer implements BlockEntityRenderer<BugEggBloc
     public void render(BugEggBlockEntity nest, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light, int overlay) {
         VertexConsumer buffer = vertexConsumers.getBuffer(TexturedRenderLayers.getEntityCutout());
+
+        // eggs are modelled standing on a floor: rotate the whole nest around the block center for walls and ceilings
+        matrices.push();
+        matrices.translate(0.5, 0.5, 0.5);
+        switch (nest.getCachedState().get(BugEggBlock.FACING)) {
+            case UP -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
+            case NORTH -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+            case SOUTH -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90));
+            case WEST -> matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-90));
+            case EAST -> matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90));
+            default -> { }
+        }
+        matrices.translate(-0.5, -0.5, -0.5);
 
         for (BugEggBlockEntity.Egg egg : nest.getEggs()) {
             BakedModel model = MinecraftClient.getInstance().getBakedModelManager().getModel(MODEL_IDS[egg.size()]);
@@ -49,5 +64,6 @@ public class BugEggBlockEntityRenderer implements BlockEntityRenderer<BugEggBloc
             }
             matrices.pop();
         }
+        matrices.pop();
     }
 }

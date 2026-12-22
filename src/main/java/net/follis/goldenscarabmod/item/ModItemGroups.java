@@ -241,6 +241,7 @@ public class ModItemGroups {
                         entries.add(ModBlocks.JAW_TRAP_BLOCK);
                         entries.add(ModBlocks.CROWN_BLOCK);
                         entries.add(ModBlocks.SPECIMEN_JAR);
+                        entries.add(ModBlocks.BUG_EGG);
 
                         //King's Decrees
                         DecreeTypes.all().forEach(type -> entries.add(type.item()));

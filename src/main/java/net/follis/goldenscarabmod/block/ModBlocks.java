@@ -379,7 +379,7 @@ public class ModBlocks {
     public static final Block BUG_EGG = Registry.register(Registries.BLOCK,
             Identifier.of(GoldenScarabMod.MOD_ID, "bug_egg"),
             new BugEggBlock(AbstractBlock.Settings.create()
-                    .strength(0.3f).sounds(BlockSoundGroup.SLIME).nonOpaque().noCollision()));
+                    .strength(0.3f).sounds(BlockSoundGroup.SLIME).nonOpaque()));
 
     //Colonies
     public static final Block ANT_COLONY_STUMP = registerBlock("ant_colony_stump",

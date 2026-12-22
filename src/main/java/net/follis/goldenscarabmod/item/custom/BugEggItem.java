@@ -57,6 +57,7 @@ public class BugEggItem extends BlockItem {
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         EntityType<?> type = getType(stack);
         if (type != null) tooltip.add(type.getName().copy().formatted(Formatting.GRAY));
+        else tooltip.add(Text.translatable("toolip.goldenscarabmod.bug_egg.random").formatted(Formatting.GRAY));
         super.appendTooltip(stack, context, tooltip, tooltipType);
     }
 }

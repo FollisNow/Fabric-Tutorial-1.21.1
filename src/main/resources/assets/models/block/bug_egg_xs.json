@@ -1,0 +1,157 @@
+{
+  "textures": {
+    "base": "goldenscarabmod:block/bug_egg_base",
+    "spots": "goldenscarabmod:block/bug_egg_spots",
+    "particle": "goldenscarabmod:block/bug_egg_base"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        3,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            3.0
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.0,
+            1.5,
+            4.5
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            3.0
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0.0,
+            3.0,
+            1.5,
+            4.5
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            1.5
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            1.5
+          ],
+          "texture": "#base",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -0.01,
+        -0.01,
+        -0.01
+      ],
+      "to": [
+        3.01,
+        3.01,
+        3.01
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            3.0
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.0,
+            1.5,
+            4.5
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            3.0
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            0.0,
+            3.0,
+            1.5,
+            4.5
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            1.5
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            1.5
+          ],
+          "texture": "#spots",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}
