@@ -1,6 +1,5 @@
 package net.follis.goldenscarabmod.item.custom;
 
-import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.particle.ModParticles;
 import net.follis.goldenscarabmod.sound.ModSounds;
@@ -34,7 +33,6 @@ public class ChiselItem extends Item {
             Map.of(
                     Blocks.STONE, Blocks.STONE_BRICKS,
                     Blocks.END_STONE, Blocks.END_STONE_BRICKS,
-                    Blocks.OAK_LOG, ModBlocks.PINK_GARNET_BLOCK,
                     Blocks.GOLD_BLOCK, Blocks.NETHERITE_BLOCK
             );
 

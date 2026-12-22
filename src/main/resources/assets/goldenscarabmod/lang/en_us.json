@@ -1,41 +1,6 @@
 {
-  "_section.pink_garnet": "===== PINK GARNET (tutorial leftovers, to be replaced) =====",
-  "item.goldenscarabmod.pink_garnet": "Pink Garnet",
-  "item.goldenscarabmod.raw_pink_garnet": "Raw Pink Garnet",
-  "block.goldenscarabmod.pink_garnet_block": "Block of Pink Garnet",
-  "block.goldenscarabmod.raw_pink_garnet_block": "Block of Raw Pink Garnet",
-  "block.goldenscarabmod.pink_garnet_ore": "Pink Garnet Ore",
-  "block.goldenscarabmod.pink_garnet_deepslate_ore": "Pink Garnet Deepslate Ore",
-  "block.goldenscarabmod.pink_garnet_end_ore": "Pink Garnet End Ore",
-  "block.goldenscarabmod.pink_garnet_nether_ore": "Pink Garnet Nether Ore",
-
-  "item.goldenscarabmod.pink_garnet_sword": "Pink Garnet Sword",
-  "item.goldenscarabmod.pink_garnet_pickaxe": "Pink Garnet Pickaxe",
-  "item.goldenscarabmod.pink_garnet_shovel": "Pink Garnet Shovel",
-  "item.goldenscarabmod.pink_garnet_axe": "Pink Garnet Axe",
-  "item.goldenscarabmod.pink_garnet_hoe": "Pink Garnet Hoe",
-  "item.goldenscarabmod.pink_garnet_hammer": "Pink Garnet Hammer",
-
-  "item.goldenscarabmod.pink_garnet_helmet": "Pink Garnet Helmet",
-  "item.goldenscarabmod.pink_garnet_chestplate": "Pink Garnet Chestplate",
-  "item.goldenscarabmod.pink_garnet_leggings": "Pink Garnet Leggings",
-  "item.goldenscarabmod.pink_garnet_boots": "Pink Garnet Boots",
-  "item.goldenscarabmod.pink_garnet_horse_armor": "Pink Garnet Horse Armor",
-  "trim_material.goldenscarabmod.pink_garnet": "Pink Garnet Material",
-
-  "block.goldenscarabmod.pink_garnet_stairs": "Pink Garnet Stairs",
-  "block.goldenscarabmod.pink_garnet_slab": "Pink Garnet Slab",
-  "block.goldenscarabmod.pink_garnet_button": "Pink Garnet Button",
-  "block.goldenscarabmod.pink_garnet_pressure_plate": "Pink Garnet Pressure Plate",
-  "block.goldenscarabmod.pink_garnet_fence": "Pink Garnet Fence",
-  "block.goldenscarabmod.pink_garnet_fence_gate": "Pink Garnet Fence Gate",
-  "block.goldenscarabmod.pink_garnet_wall": "Pink Garnet Wall",
-  "block.goldenscarabmod.pink_garnet_door": "Pink Garnet Door",
-  "block.goldenscarabmod.pink_garnet_trapdoor": "Pink Garnet Trapdoor",
-  "block.goldenscarabmod.pink_garnet_lamp": "Pink Garnet Lamp",
-
-  "itemgroup.goldenscarabmod.pink_garnet_items": "Pink Garnet Items",
-  "itemgroup.goldenscarabmod.pink_garnet_blocks": "Pink Garnet Blocks",
+  "itemgroup.goldenscarabmod.goldenscarabmod_items": "Golden Scarab Mod Items",
+  "itemgroup.goldenscarabmod.goldenscarabmod_blocks": "Golden Scarab Mod Blocks",
 
 
   "_section.bug_creatures": "===== CREATURES: BUGS =====",

@@ -3,10 +3,8 @@ package net.follis.goldenscarabmod.datagen;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.follis.goldenscarabmod.block.ModBlocks;
-import net.follis.goldenscarabmod.block.custom.CauliflowerCropBlock;
 import net.follis.goldenscarabmod.block.custom.GoldPileBlock;
 import net.follis.goldenscarabmod.block.custom.GoldenCaratCropBlock;
-import net.follis.goldenscarabmod.block.custom.HoneyBerryBushBlock;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.minecraft.block.Block;
@@ -45,8 +43,6 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
     public void generate() {
         RegistryWrapper.Impl<Enchantment> impl = this.registryLookup.getWrapperOrThrow(RegistryKeys.ENCHANTMENT);
 
-        addDrop(ModBlocks.PINK_GARNET_BLOCK);
-        addDrop(ModBlocks.RAW_PINK_GARNET_BLOCK);
         addDrop(ModBlocks.MAGIC_BLOCK);
 
         addDrop(ModBlocks.GOLDEN_PEDESTAL);
@@ -67,43 +63,11 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.GROWTH_CHAMBER);
         addDrop(ModBlocks.AMETHYST_BEE_HIVE);
 
-        addDrop(ModBlocks.PINK_GARNET_ORE, oreDrops(ModBlocks.PINK_GARNET_ORE, ModItems.RAW_PINK_GARNET));
-        addDrop(ModBlocks.PINK_GARNET_DEEPSLATE_ORE, multipleOreDrops(ModBlocks.PINK_GARNET_DEEPSLATE_ORE, ModItems.RAW_PINK_GARNET, 3, 7));
-
-        addDrop(ModBlocks.PINK_GARNET_STAIRS);
-        addDrop(ModBlocks.PINK_GARNET_SLAB, slabDrops(ModBlocks.PINK_GARNET_SLAB));
-
-        addDrop(ModBlocks.PINK_GARNET_BUTTON);
-        addDrop(ModBlocks.PINK_GARNET_PRESSURE_PLATE);
-
-        addDrop(ModBlocks.PINK_GARNET_WALL);
-        addDrop(ModBlocks.PINK_GARNET_FENCE);
-        addDrop(ModBlocks.PINK_GARNET_FENCE_GATE);
-
-        addDrop(ModBlocks.PINK_GARNET_DOOR, doorDrops(ModBlocks.PINK_GARNET_DOOR));
-        addDrop(ModBlocks.PINK_GARNET_TRAPDOOR);
-
-        BlockStatePropertyLootCondition.Builder builder2 = BlockStatePropertyLootCondition.builder(ModBlocks.CAULIFLOWER_CROP)
-                .properties(StatePredicate.Builder.create().exactMatch(CauliflowerCropBlock.AGE, CauliflowerCropBlock.MAX_AGE));
-        this.addDrop(ModBlocks.CAULIFLOWER_CROP, this.cropDrops(ModBlocks.CAULIFLOWER_CROP, ModItems.CAULIFLOWER, ModItems.CAULIFLOWER_SEEDS, builder2));
 
         BlockStatePropertyLootCondition.Builder builder3 = BlockStatePropertyLootCondition.builder(ModBlocks.GOLDEN_CARAT_CROP)
                 .properties(StatePredicate.Builder.create().exactMatch(GoldenCaratCropBlock.AGE, GoldenCaratCropBlock.MAX_AGE));
         this.addDrop(ModBlocks.GOLDEN_CARAT_CROP, this.cropDrops(ModBlocks.GOLDEN_CARAT_CROP, ModItems.GOLDEN_CARAT, ModItems.GOLDEN_CARAT, builder3));
 
-        this.addDrop(ModBlocks.HONEY_BERRY_BUSH,
-                block -> this.applyExplosionDecay(
-                        block,LootTable.builder().pool(LootPool.builder().conditionally(
-                                                        BlockStatePropertyLootCondition.builder(ModBlocks.HONEY_BERRY_BUSH).properties(StatePredicate.Builder.create().exactMatch(HoneyBerryBushBlock.AGE, 3))
-                                                )
-                                                .with(ItemEntry.builder(ModItems.HONEY_BERRIES))
-                                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 3.0F)))
-                                                .apply(ApplyBonusLootFunction.uniformBonusCount(impl.getOrThrow(Enchantments.FORTUNE)))
-                                ).pool(LootPool.builder().conditionally(
-                                                        BlockStatePropertyLootCondition.builder(ModBlocks.HONEY_BERRY_BUSH).properties(StatePredicate.Builder.create().exactMatch(HoneyBerryBushBlock.AGE, 2))
-                                                ).with(ItemEntry.builder(ModItems.HONEY_BERRIES))
-                                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F)))
-                                                .apply(ApplyBonusLootFunction.uniformBonusCount(impl.getOrThrow(Enchantments.FORTUNE))))));
         addDrop(ModBlocks.CRYSTAL_MUSHROOM);
 
         addDrop(ModBlocks.GOLDEN_SAPLING);
@@ -144,8 +108,6 @@ public class ModBlockLootTableProvider extends FabricBlockLootTableProvider {
 
         this.addDrop(ModBlocks.GOLD_ROSE_BUSH, block -> this.dropsWithProperty(block, TallPlantBlock.HALF, DoubleBlockHalf.LOWER));
 
-        addDrop(ModBlocks.PINK_GARNET_END_ORE, multipleOreDrops(ModBlocks.PINK_GARNET_END_ORE, ModItems.RAW_PINK_GARNET, 4, 9));
-        addDrop(ModBlocks.PINK_GARNET_NETHER_ORE, multipleOreDrops(ModBlocks.PINK_GARNET_NETHER_ORE, ModItems.RAW_PINK_GARNET, 3, 8));
 
         addDrop(ModBlocks.GOLDEN_DIRT);
         addDrop(ModBlocks.GOLDEN_SAND);

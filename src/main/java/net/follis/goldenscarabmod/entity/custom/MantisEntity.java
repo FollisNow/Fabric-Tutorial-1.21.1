@@ -1,7 +1,6 @@
 package net.follis.goldenscarabmod.entity.custom;
 
 import net.follis.goldenscarabmod.entity.ModEntities;
-import net.follis.goldenscarabmod.item.ModItems;
 import net.follis.goldenscarabmod.util.IBugVariants;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.EntityData;
@@ -34,6 +33,8 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
+import static net.minecraft.registry.tag.ItemTags.BEE_FOOD;
+
 public class MantisEntity extends AnimalEntity implements IBugVariants {
     public final AnimationState idleAnimationState = new AnimationState();
     private int idleAnimationTimeout = 0;
@@ -53,7 +54,7 @@ public class MantisEntity extends AnimalEntity implements IBugVariants {
         this.goalSelector.add(0, new SwimGoal(this));
 
         this.goalSelector.add(2, new AnimalMateGoal(this, 1.15D));
-        this.goalSelector.add(3, new TemptGoal(this, 1.25D, Ingredient.ofItems(ModItems.CAULIFLOWER), false));
+        this.goalSelector.add(3, new TemptGoal(this, 1.25D, Ingredient.fromTag(BEE_FOOD), false));
         this.goalSelector.add(4, new FollowParentGoal(this, 1.1D));
 
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 1.0D));
@@ -89,7 +90,7 @@ public class MantisEntity extends AnimalEntity implements IBugVariants {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.isOf(ModItems.CAULIFLOWER);
+        return stack.isIn(BEE_FOOD);
     }
 
     @Nullable

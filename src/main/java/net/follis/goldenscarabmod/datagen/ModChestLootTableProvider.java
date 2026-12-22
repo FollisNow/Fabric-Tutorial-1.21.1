@@ -76,28 +76,27 @@ public class ModChestLootTableProvider extends SimpleFabricLootTableProvider {
         consumer.accept(ModLootTables.TEMPLE_SUPER_RARE, LootTable.builder()
                 .pool(LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1))
-                        .with(item(ModItems.PINK_GARNET_HAMMER, 3, 1, 1))
-                        .with(item(ModItems.PINK_GARNET_HELMET, 3, 1, 1))
-                        .with(item(ModItems.KAUPEN_SMITHING_TEMPLATE, 2, 1, 1))
+                        .with(item(ModItems.GOLDEN_CHAKRAM, 3, 1, 1))
+                        .with(item(ModItems.GOLDEN_NEEDLE, 3, 1, 1))
                         .with(item(Items.DIAMOND, 4, 2, 4)))
                 .pool(LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(0.35f))
-                        .with(item(ModItems.PINK_GARNET, 1, 4, 8))));
+                        .with(item(Items.EMERALD, 1, 4, 8))));
 
 
         // Ultra-rare reward: one guaranteed good item, plus a chance of a bonus
         consumer.accept(ModLootTables.TEMPLE_ULTRA_RARE, LootTable.builder()
                 .pool(LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1))
-                        .with(item(ModItems.PINK_GARNET_HAMMER, 3, 1, 1))
-                        .with(item(ModItems.PINK_GARNET_HELMET, 3, 1, 1))
-                        .with(item(ModItems.KAUPEN_SMITHING_TEMPLATE, 2, 1, 1))
+                        .with(item(ModItems.GOLDEN_CHAKRAM, 3, 1, 1))
+                        .with(item(ModItems.GOLDEN_NEEDLE, 3, 1, 1))
+                        .with(item(ModItems.GOLDEN_MACUAHUITL, 2, 1, 1))
                         .with(item(Items.DIAMOND, 4, 2, 4)))
                 .pool(LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1))
                         .conditionally(RandomChanceLootCondition.builder(0.35f))
-                        .with(item(ModItems.PINK_GARNET, 1, 4, 8))));
+                        .with(item(ModItems.GOLDEN_KNIFE, 1, 1, 1))));
 
 
         // Miniboss reward: one guaranteed good item, plus a chance of a bonus

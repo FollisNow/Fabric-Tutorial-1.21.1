@@ -14,8 +14,6 @@ public class ModModelPredicates {
 
         ModelPredicateProviderRegistry.register(ModItems.VISION_MONOCLE, Identifier.of(GoldenScarabMod.MOD_ID, "used"),
                 (stack, world, entity, seed) -> stack.get(ModDataComponentTypes.COORDINATES_BLOCK) != null ? 1f : 0f);
-
-        registerCustomBow(ModItems.KAUPEN_BOW);
     }
 
     private static void registerCustomBow(Item item) {

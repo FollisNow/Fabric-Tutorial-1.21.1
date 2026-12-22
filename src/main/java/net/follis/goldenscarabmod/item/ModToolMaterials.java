@@ -11,8 +11,6 @@ import net.minecraft.registry.tag.TagKey;
 import java.util.function.Supplier;
 
 public enum ModToolMaterials implements ToolMaterial {
-    PINK_GARNET(ModTags.Blocks.INCORRECT_FOR_PINK_GARNET_TOOL,
-            1200, 5.0F, 4.0F, 22, () -> Ingredient.ofItems(ModItems.PINK_GARNET)),
     GOLDEN(ModTags.Blocks.INCORRECT_FOR_GOLDEN_TOOL,
             600, 8.0F, 4.0F, 33, () -> Ingredient.ofItems(Items.GOLD_INGOT));
 

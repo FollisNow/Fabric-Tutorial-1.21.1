@@ -127,8 +127,6 @@ public class GoldenScarabMod implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(FlashPayload.ID, FlashPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(FireWavePayload.ID, FireWavePayload.CODEC);
 
-		FuelRegistry.INSTANCE.add(ModItems.STARLIGHT_ASHES, 600);
-
 		SurfaceNavigation.debug = false;
 		SurfaceCrawl.debug = false;
 
@@ -169,10 +167,7 @@ public class GoldenScarabMod implements ModInitializer {
 		});
 
 
-		CompostingChanceRegistry.INSTANCE.add(ModItems.CAULIFLOWER, 0.5f);
-		CompostingChanceRegistry.INSTANCE.add(ModItems.CAULIFLOWER_SEEDS, 0.25f);
 		CompostingChanceRegistry.INSTANCE.add(ModItems.GOLDEN_CARAT, 0.5f);
-		CompostingChanceRegistry.INSTANCE.add(ModItems.HONEY_BERRIES, 0.15f);
 		CompostingChanceRegistry.INSTANCE.add(ModItems.LOCUST_GOLD, 1f);
 		CompostingChanceRegistry.INSTANCE.add(ModItems.LOCUST_DREAM, 0.8f);
 		CompostingChanceRegistry.INSTANCE.add(ModItems.LOCUST_GRASSHOPPER, 0.25f);
@@ -223,50 +218,23 @@ public class GoldenScarabMod implements ModInitializer {
 		FabricDefaultAttributeRegistry.register(ModEntities.WALL_SHADOW, WallShadowEntity.createWallShadowAttributes());
 		FabricDefaultAttributeRegistry.register(ModEntities.FLOOR_SHADOW, FloorShadowEntity.createFloorShadowAttributes());
 
-		TradeOfferHelper.registerVillagerOffers(VillagerProfession.FARMER, 1, factories -> {
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(Items.EMERALD, 3),
-					new ItemStack(ModItems.CAULIFLOWER, 8), 7, 2, 0.04f));
-
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(Items.DIAMOND, 9),
-					new ItemStack(ModItems.CAULIFLOWER_SEEDS, 2), 3, 4, 0.04f));
-		});
-
-		TradeOfferHelper.registerVillagerOffers(VillagerProfession.FARMER, 2, factories -> {
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(Items.EMERALD, 12),
-					new ItemStack(ModItems.HONEY_BERRIES, 5), 4, 7, 0.04f));
-		});
 
 		TradeOfferHelper.registerVillagerOffers(ModVillagers.KAUPENGER, 1, factories -> {
 			factories.add((entity, random) -> new TradeOffer(
 					new TradedItem(Items.EMERALD, 10),
 					new ItemStack(ModItems.CHISEL, 1), 4, 7, 0.04f));
-
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(Items.EMERALD, 16),
-					new ItemStack(ModItems.RAW_PINK_GARNET, 1), 4, 7, 0.04f));
 		});
 
 		TradeOfferHelper.registerVillagerOffers(ModVillagers.KAUPENGER, 2, factories -> {
 			factories.add((entity, random) -> new TradeOffer(
 					new TradedItem(Items.EMERALD, 10),
 					new ItemStack(ModItems.CHISEL, 1), 4, 7, 0.04f));
-
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(ModItems.PINK_GARNET, 16),
-					new ItemStack(ModItems.TOMAHAWK, 1), 3, 12, 0.09f));
 		});
 
 		TradeOfferHelper.registerWanderingTraderOffers(1, factories -> {
 			factories.add((entity, random) -> new TradeOffer(
 					new TradedItem(Items.EMERALD, 10),
 					new ItemStack(ModItems.CHISEL, 1), 4, 7, 0.04f));
-
-			factories.add((entity, random) -> new TradeOffer(
-					new TradedItem(ModItems.PINK_GARNET, 16),
-					new ItemStack(ModItems.TOMAHAWK, 1), 3, 12, 0.09f));
 
 			factories.add((entity, random) -> new TradeOffer(
 					new TradedItem(Items.EMERALD, 4),

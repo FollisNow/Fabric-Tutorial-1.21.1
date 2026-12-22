@@ -6,7 +6,6 @@ import net.follis.goldenscarabmod.block.ModBlocks;
 import net.follis.goldenscarabmod.component.ModDataComponentTypes;
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.item.custom.*;
-import net.follis.goldenscarabmod.sound.ModSounds;
 import net.follis.goldenscarabmod.util.BugRegistry;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.ItemEntity;
@@ -17,7 +16,6 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -31,9 +29,6 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class ModItems {
-    public static final Item PINK_GARNET = registerItem("pink_garnet", new Item(new Item.Settings()));
-    public static final Item RAW_PINK_GARNET = registerItem("raw_pink_garnet", new Item(new Item.Settings()));
-
     public static final Item GOLD_CHAIN = registerItem("gold_chain",
             new AliasedBlockItem(ModBlocks.GOLD_CHAIN, new Item.Settings()));
 
@@ -43,13 +38,6 @@ public class ModItems {
     public static final Item CADDISFLY_COCOON = registerItem("caddisfly_cocoon", new CaddisflyCocoonItem(new Item.Settings()));
     public static final Item CADDISFLY_FLUTE = registerItem("caddisfly_flute", new CaddisflyFluteItem(new Item.Settings()));
 
-    public static final Item CAULIFLOWER = registerItem("cauliflower", new Item(new Item.Settings().food(ModFoodComponents.CAULIFLOWER)) {
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("tooltip.goldenscarabmod.cauliflower.tooltip"));
-            super.appendTooltip(stack, context, tooltip, type);
-        }
-    });
 
     public static final Item GOLDEN_CARAT = registerItem("golden_carat",
             new AliasedBlockItem(ModBlocks.GOLDEN_CARAT_CROP, new Item.Settings().food(ModFoodComponents.GOLDEN_CARAT)) {
@@ -101,42 +89,6 @@ public class ModItems {
             super.appendTooltip(stack, context, tooltip, type);
         }
     });
-
-    public static final Item STARLIGHT_ASHES = registerItem("starlight_ashes", new Item(new Item.Settings()));
-
-    public static final Item PINK_GARNET_HAMMER = registerItem("pink_garnet_hammer",
-            new HammerItem(ModToolMaterials.PINK_GARNET, new Item.Settings()
-                    .attributeModifiers(PickaxeItem.createAttributeModifiers(ModToolMaterials.PINK_GARNET, 7, -3.4f))));
-
-    public static final Item PINK_GARNET_HELMET = registerItem("pink_garnet_helmet",
-            new ModArmorItem(ModArmorMaterials.PINK_GARNET_ARMOR_MATERIAL, ArmorItem.Type.HELMET, new Item.Settings()
-                    .maxDamage(ArmorItem.Type.HELMET.getMaxDamage(15))));
-    public static final Item PINK_GARNET_CHESTPLATE = registerItem("pink_garnet_chestplate",
-            new ArmorItem(ModArmorMaterials.PINK_GARNET_ARMOR_MATERIAL, ArmorItem.Type.CHESTPLATE, new Item.Settings()
-                    .maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(15))));
-    public static final Item PINK_GARNET_LEGGINGS = registerItem("pink_garnet_leggings",
-            new ArmorItem(ModArmorMaterials.PINK_GARNET_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS, new Item.Settings()
-                    .maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(15))));
-    public static final Item PINK_GARNET_BOOTS = registerItem("pink_garnet_boots",
-            new ArmorItem(ModArmorMaterials.PINK_GARNET_ARMOR_MATERIAL, ArmorItem.Type.BOOTS, new Item.Settings()
-                    .maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(15))));
-
-    public static final Item PINK_GARNET_HORSE_ARMOR = registerItem("pink_garnet_horse_armor",
-            new AnimalArmorItem(ModArmorMaterials.PINK_GARNET_ARMOR_MATERIAL, AnimalArmorItem.Type.EQUESTRIAN, false, new Item.Settings().maxCount(1)));
-    public static final Item KAUPEN_SMITHING_TEMPLATE = registerItem("kaupen_armor_trim_smithing_template",
-            SmithingTemplateItem.of(Identifier.of(GoldenScarabMod.MOD_ID, "kaupen"), FeatureFlags.VANILLA));
-
-    public static final Item KAUPEN_BOW = registerItem("kaupen_bow",
-            new BowItem(new Item.Settings().maxDamage(500)));
-
-    public static final Item BAR_BRAWL_MUSIC_DISC = registerItem("bar_brawl_music_disc",
-            new Item(new Item.Settings().jukeboxPlayable(ModSounds.BAR_BRAWL_KEY).maxCount(1)));
-
-    public static final Item CAULIFLOWER_SEEDS = registerItem("cauliflower_seeds",
-            new AliasedBlockItem(ModBlocks.CAULIFLOWER_CROP, new Item.Settings()));
-
-    public static final Item HONEY_BERRIES = registerItem("honey_berries",
-            new AliasedBlockItem(ModBlocks.HONEY_BERRY_BUSH, new Item.Settings().food(ModFoodComponents.HONEY_BERRY)));
 
     public static final Item MANTIS_SPAWN_EGG = registerItem("mantis_spawn_egg",
             new SpawnEggItem(ModEntities.MANTIS, 0x9dc783, 0xbfaf5f, new Item.Settings()));
@@ -387,8 +339,7 @@ public class ModItems {
         GoldenScarabMod.LOGGER.info("Registering Mod Items for " + GoldenScarabMod.MOD_ID);
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
-            entries.add(PINK_GARNET);
-            entries.add(RAW_PINK_GARNET);
+
         });
     }
 }
