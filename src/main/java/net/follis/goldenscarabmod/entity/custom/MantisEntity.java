@@ -2,6 +2,7 @@ package net.follis.goldenscarabmod.entity.custom;
 
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.util.IBugVariants;
+import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -22,6 +23,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -88,9 +90,13 @@ public class MantisEntity extends AnimalEntity implements IBugVariants {
         }
     }
 
+    private boolean foodSelector(ItemStack stack) {
+        return stack.isIn(ItemTags.MEAT);
+    }
+
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.isIn(BEE_FOOD);
+        return foodSelector(stack);
     }
 
     @Nullable

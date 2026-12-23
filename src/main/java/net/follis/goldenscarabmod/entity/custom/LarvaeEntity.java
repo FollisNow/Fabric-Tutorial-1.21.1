@@ -5,6 +5,7 @@ import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.item.ModItems;
 import net.follis.goldenscarabmod.item.custom.CaddisflyCocoonItem;
 import net.follis.goldenscarabmod.util.IBugVariants;
+import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -109,7 +110,7 @@ public class LarvaeEntity extends AnimalEntity implements IBugVariants {
     }
 
     private boolean foodSelector(ItemStack stack) {
-        return stack.isIn(ItemTags.BEE_FOOD);
+        return stack.isIn(ModTags.Items.OMNIVORE_FOOD);
     }
 
     @Override

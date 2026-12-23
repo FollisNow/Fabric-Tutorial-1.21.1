@@ -195,10 +195,7 @@ public class AntEntity extends AngerableBugEntity implements SurfaceClinger {
     }
 
     private boolean foodSelector(ItemStack stack) {
-        if (this.getVariant() == AntVariant.GOLD) {
-            return stack.isIn(ModTags.Items.GOLDEN_VEGETAL_FOOD);
-        }
-        return stack.isIn(ItemTags.BEE_FOOD);
+        return stack.isIn(ModTags.Items.OMNIVORE_FOOD);
     }
 
     @Override

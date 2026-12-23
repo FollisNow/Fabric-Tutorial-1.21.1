@@ -125,10 +125,7 @@ public class BeetleEntity extends AngerableBugEntity implements Flutterer {
     }
 
     private boolean foodSelector(ItemStack stack) {
-        if (this.getVariant() == BeetleVariant.GOLD) {
-            return stack.isIn(ModTags.Items.GOLDEN_FOOD) || stack.isIn(ItemTags.MEAT);
-        }
-        return stack.isIn(ItemTags.BEE_FOOD);
+        return stack.isIn(ModTags.Items.OMNIVORE_FOOD);
     }
 
     @Override

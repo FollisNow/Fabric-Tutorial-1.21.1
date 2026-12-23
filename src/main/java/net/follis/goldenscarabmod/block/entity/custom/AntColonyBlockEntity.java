@@ -386,7 +386,7 @@ public class AntColonyBlockEntity extends BlockEntity {
     }
 
     public int countFood() {
-        return this.count(stack -> stack.isIn(ModTags.Items.ANT_FOOD));
+        return this.count(stack -> stack.isIn(ModTags.Items.OMNIVORE_FOOD));
     }
 
     public boolean wants(ItemStack stack) {
@@ -445,7 +445,7 @@ public class AntColonyBlockEntity extends BlockEntity {
                 continue;
             }
             int usable = stack.getCount();
-            if (stack.isIn(ModTags.Items.ANT_FOOD)) {
+            if (stack.isIn(ModTags.Items.OMNIVORE_FOOD)) {
                 usable = Math.min(usable, foodBudget);
                 foodBudget -= usable;
             }
@@ -758,7 +758,7 @@ public class AntColonyBlockEntity extends BlockEntity {
             }
         }
         order.sort(Comparator
-                .comparingInt((Integer i) -> this.storage.get(i).isIn(ModTags.Items.ANT_FOOD) ? 1 : 0)
+                .comparingInt((Integer i) -> this.storage.get(i).isIn(ModTags.Items.OMNIVORE_FOOD) ? 1 : 0)
                 .thenComparingDouble(i -> -AntRecipes.compostChance(this.storage.get(i))));
 
         double remaining = needed;
@@ -768,7 +768,7 @@ public class AntColonyBlockEntity extends BlockEntity {
             }
             ItemStack stack = this.storage.get(i);
             double chance = AntRecipes.compostChance(stack);
-            boolean food = stack.isIn(ModTags.Items.ANT_FOOD);
+            boolean food = stack.isIn(ModTags.Items.OMNIVORE_FOOD);
             int available = food ? Math.min(stack.getCount(), foodBudget) : stack.getCount();
             if (available <= 0) {
                 continue;
@@ -1034,7 +1034,7 @@ public class AntColonyBlockEntity extends BlockEntity {
             if (stack.isEmpty() || chance <= 0.0F || AntRecipes.isRecipeInput(stack.getItem())) {
                 continue;
             }
-            if (stack.isIn(ModTags.Items.ANT_FOOD)) {
+            if (stack.isIn(ModTags.Items.OMNIVORE_FOOD)) {
                 food.add(stack);
             } else {
                 remaining -= stack.getCount() * (double) chance;
@@ -1386,7 +1386,7 @@ public class AntColonyBlockEntity extends BlockEntity {
     }
 
     private void takeFood(int amount) {
-        this.consume(stack -> stack.isIn(ModTags.Items.ANT_FOOD), amount);
+        this.consume(stack -> stack.isIn(ModTags.Items.OMNIVORE_FOOD), amount);
     }
 
     // =====================================================================

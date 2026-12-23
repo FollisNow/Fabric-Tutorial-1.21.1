@@ -3,6 +3,7 @@ package net.follis.goldenscarabmod.entity.custom;
 import net.follis.goldenscarabmod.entity.ModEntities;
 import net.follis.goldenscarabmod.entity.ai.ScorpionAttackGoal;
 import net.follis.goldenscarabmod.item.ModItems;
+import net.follis.goldenscarabmod.util.ModTags;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.PathNodeType;
@@ -73,9 +74,6 @@ public class ScorpionEntity extends AngerableBugEntity {
     }
 
     private boolean foodSelector(ItemStack stack) {
-        if (this.getVariant() == ScorpionVariant.GOLD) {
-            return stack.isOf(ModItems.GOLDEN_SPIDER_EYE);
-        }
         return stack.isIn(ItemTags.MEAT);
     }
 

@@ -64,11 +64,7 @@ public class LocustEntity extends AnimalEntity implements IBugVariants {
     }
 
     private boolean foodSelector(ItemStack stack) {
-        if(this.getVariant() == LocustVariant.GOLD) {
-            return stack.isIn(ModTags.Items.GOLDEN_VEGETAL_FOOD);
-        } else {
-            return stack.isIn(ItemTags.BEE_FOOD);
-        }
+        return stack.isIn(ItemTags.BEE_FOOD);
     }
 
     @Override

@@ -39,7 +39,8 @@ public class ModTags {
         public static final TagKey<Item> LAPIS_BLOCKS = createTag("lapis_blocks");
 
         public static final TagKey<Item> ANT_FORAGEABLE = createTag("ant_forageable");
-        public static final TagKey<Item> ANT_FOOD = createTag("ant_food");
+
+        public static final TagKey<Item> OMNIVORE_FOOD = createTag("omnivore_food");
 
         private static TagKey<Item> createTag(String name) {
             return TagKey.of(RegistryKeys.ITEM, Identifier.of(GoldenScarabMod.MOD_ID, name));
